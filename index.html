@@ -126,7 +126,7 @@
   /* ===== СОБЕРИ ПАЗЛ ===== */
   .puzzle-preview-wrap { margin-bottom: 6px; }
   .puzzle-grid {
-    display: grid; gap: 3px; width: 100%; max-width: 300px;
+    display: grid; gap: 3px; width: 100%; max-width: 320px;
     aspect-ratio: 1; background: #e9f5db; padding: 4px;
     border-radius: 16px; border: 3px solid #b7e4c7; margin-bottom: 10px;
   }
@@ -142,6 +142,24 @@
     box-shadow: 0 0 0 3px #ffb703;
     transform: scale(1.04);
     z-index: 2;
+  }
+  .puzzle-tile.solved-anim {
+    border-color: #52b788;
+    animation: tilePulse 0.6s ease;
+  }
+  @keyframes tilePulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+  .puzzle-grid.win {
+    gap: 0;
+    border-color: #52b788;
+    transition: all 0.5s ease;
+  }
+  .puzzle-grid.win .puzzle-tile {
+    border-radius: 0;
+    border-color: transparent;
   }
 
   /* ===== ПАЗЛ-ИСТОРИЯ ===== */
@@ -168,14 +186,6 @@
   }
   .seq-display img, .seq-display .emoji-fallback { width: 60px; height: 60px; object-fit: contain; font-size: 48px; display: flex; align-items: center; justify-content: center; }
   .seq-status { font-size: 15px; font-weight: 700; color: #2d6a4f; margin-bottom: 8px; }
-  .seq-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%; max-width: 320px; margin-bottom: 10px; }
-  .seq-btn {
-    aspect-ratio: 1; border-radius: 16px; border: 3px solid #ffd166;
-    background: #fff9e6; cursor: pointer; box-shadow: 0 4px 0 #e0b94a;
-    transition: all 0.15s; padding: 8px; display: flex; align-items: center; justify-content: center;
-  }
-  .seq-btn img, .seq-btn .emoji-fallback { width: 60%; height: 60%; object-fit: contain; font-size: 48px; display: flex; align-items: center; justify-content: center; }
-  .seq-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #e0b94a; }
   .seq-input-slots {
     display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;
     margin-bottom: 10px; min-height: 60px; align-items: center;
@@ -187,6 +197,18 @@
   .seq-slot img, .seq-slot .emoji-fallback { width: 44px; height: 44px; object-fit: contain; font-size: 34px; display: flex; align-items: center; justify-content: center; }
   .seq-slot.filled { border-style: solid; border-color: #52b788; background: #d8f3dc; }
   .seq-slot.wrong { border-color: #c1121f; background: #ffb3b3; }
+  .seq-grid {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+    width: 100%; margin-bottom: 10px;
+  }
+  .seq-btn {
+    width: 72px; height: 72px; border-radius: 16px; border: 3px solid #ffd166;
+    background: #fff9e6; cursor: pointer; box-shadow: 0 4px 0 #e0b94a;
+    transition: all 0.15s; padding: 8px; display: flex; align-items: center; justify-content: center;
+  }
+  .seq-btn img, .seq-btn .emoji-fallback { width: 80%; height: 80%; object-fit: contain; font-size: 40px; display: flex; align-items: center; justify-content: center; }
+  .seq-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #e0b94a; }
+  .seq-btn.hidden-btn { display: none; }
 
   /* Финалы */
   .final-emoji { font-size: 64px; margin-bottom: 6px; }
@@ -204,6 +226,7 @@
     .answer-btn img, .answer-btn .emoji-fallback { width: 28px; height: 28px; font-size: 22px; }
     .menu-btn { font-size: 11px; padding: 10px 4px; }
     .menu-btn img, .menu-btn .emoji-fallback { width: 38px; height: 38px; font-size: 30px; }
+    .seq-btn { width: 60px; height: 60px; }
   }
 </style>
 </head>
@@ -941,7 +964,7 @@ function flipCard(idx) {
   }
 }
 
-// ================== 3. СОБЕРИ ПАЗЛ ==================
+// ================== 3. СОБЕРИ ПАЗЛ (перемешан с самого начала, 3 уровня) ==================
 const puzzleImages = [
   { imgKey: "hedgehog", title: "Ёжик" },
   { imgKey: "mouse", title: "Мышонок" },
@@ -962,17 +985,34 @@ function openPuzzleMenu() {
     <h2>🧩 Собери пазл</h2>
     <div class="rules-box">
       <div class="rules-title">📖 Как играть</div>
-      В начале пазл перемешан. Нажми на две плитки — они поменяются местами. Собери картинку целиком: все кусочки должны встать на свои места.
+      В начале пазл уже перемешан. Нажми на две плитки — они поменяются местами. Собери картинку целиком: все кусочки должны встать на свои места. Выбери уровень сложности!
     </div>
+    <p class="subtitle">Выбери картинку:</p>
     <div class="mode-select scroll-list">
       ${puzzleImages.map((p, i) => `
-        <button class="mode-btn" onclick="startPuzzle(${i}, 3)">
+        <button class="mode-btn" onclick="openPuzzleDifficulty(${i})">
           ${imgHtml(p.imgKey)}
           <span>${p.title}</span>
         </button>
       `).join('')}
     </div>
     <button class="btn back-btn" onclick="showMenu()">← В меню</button>
+  `;
+  showGame(html);
+}
+
+function openPuzzleDifficulty(imgIdx) {
+  const img = puzzleImages[imgIdx];
+  const html = `
+    <h2>🧩 ${img.title}</h2>
+    <div class="puzzle-preview-wrap">${imgHtml(img.imgKey, 90)}</div>
+    <p class="subtitle">Выбери сложность:</p>
+    <div class="mode-select">
+      <button class="mode-btn" onclick="startPuzzle(${imgIdx}, 3)">${imgHtml(img.imgKey)}<span>Лёгкий — 3×3 (9 кусочков)</span></button>
+      <button class="mode-btn" onclick="startPuzzle(${imgIdx}, 4)">${imgHtml(img.imgKey)}<span>Средний — 4×4 (16 кусочков)</span></button>
+      <button class="mode-btn" onclick="startPuzzle(${imgIdx}, 5)">${imgHtml(img.imgKey)}<span>Сложный — 5×5 (25 кусочков)</span></button>
+    </div>
+    <button class="btn back-btn" onclick="openPuzzleMenu()">← К картинкам</button>
   `;
   showGame(html);
 }
@@ -986,10 +1026,19 @@ function isSolved(tiles) {
   return true;
 }
 
+function countCorrect(tiles) {
+  let c = 0;
+  for (let i = 0; i < tiles.length; i++) {
+    if (tiles[i] === i) c++;
+  }
+  return c;
+}
+
 function startPuzzle(imgIdx, size) {
   const img = puzzleImages[imgIdx];
   const total = size * size;
 
+  // Перемешиваем до тех пор, пока пазл не будет точно разобран
   let tiles;
   do {
     tiles = [];
@@ -997,17 +1046,18 @@ function startPuzzle(imgIdx, size) {
     tiles = shuffle(tiles);
   } while (isSolved(tiles));
 
-  puzzleState = { img, size, tiles, selected: null };
+  puzzleState = { img, size, tiles, selected: null, solved: false };
 
   const html = `
-    <h2>🧩 Собери пазл</h2>
-    <div class="puzzle-preview-wrap">
-      ${imgHtml(img.imgKey, 90)}
-    </div>
+    <h2>🧩 ${img.title} — ${size}×${size}</h2>
     <p class="subtitle">Собери картинку из её же кусочков</p>
+    <div class="quiz-header">
+      <span>👆 Собрано: <span id="puzzle-progress">0 / ${total}</span></span>
+      <span>🧩 ${size}×${size}</span>
+    </div>
     <div class="puzzle-grid" id="puzzle-grid" style="grid-template-columns: repeat(${size}, 1fr);"></div>
     <div class="feedback" id="puzzle-feedback"></div>
-    <button class="btn back-btn" onclick="showMenu()">← В меню</button>
+    <button class="btn back-btn" onclick="openPuzzleMenu()">← К картинкам</button>
   `;
   showGame(html);
   renderPuzzle();
@@ -1029,12 +1079,16 @@ function renderPuzzle() {
     cell.style.backgroundPosition = `${posX}% ${posY}%`;
     cell.style.backgroundSize = `${size * 100}% ${size * 100}%`;
     if (puzzleState.selected === idx) cell.classList.add('selected');
+    if (puzzleState.solved) cell.classList.add('solved-anim');
     cell.onclick = () => clickPuzzleTile(idx);
     grid.appendChild(cell);
   });
+  const prog = document.getElementById('puzzle-progress');
+  if (prog) prog.textContent = countCorrect(tiles) + ' / ' + tiles.length;
 }
 
 function clickPuzzleTile(idx) {
+  if (puzzleState.solved) return;
   const { tiles } = puzzleState;
   if (puzzleState.selected === null) {
     puzzleState.selected = idx;
@@ -1055,11 +1109,12 @@ function clickPuzzleTile(idx) {
 function checkPuzzleWin() {
   const { tiles } = puzzleState;
   if (isSolved(tiles)) {
+    puzzleState.solved = true;
     document.getElementById('puzzle-feedback').textContent = '🎉 Пазл собран! Молодец!';
     document.getElementById('puzzle-feedback').style.color = '#2d6a4f';
-    document.querySelectorAll('#puzzle-grid .puzzle-tile').forEach(el => {
-      el.style.borderColor = '#52b788';
-    });
+    renderPuzzle();
+    const grid = document.getElementById('puzzle-grid');
+    if (grid) grid.classList.add('win');
     setTimeout(() => showFinal(1, 1), 1800);
   }
 }
@@ -1686,7 +1741,7 @@ function openSequenceMenu() {
     <h2>🧠 Мемори-цепочка</h2>
     <div class="rules-box">
       <div class="rules-title">📖 Как играть</div>
-      Смотри на картинки — они появляются по очереди. Запомни порядок и повтори его, нажимая на кнопки внизу. Кнопок столько же, сколько картинок в цепочке. Картинки должны идти в том же порядке! С каждым уровнем цепочка длиннее.
+      Смотри на картинки — они появляются по очереди. Запомни порядок и повтори его, нажимая на кнопки внизу. Кнопок ровно столько же, сколько картинок в цепочке! Картинки должны идти в том же порядке. С каждым уровнем цепочка длиннее.
     </div>
     <div class="mode-select">
       <button class="mode-btn" onclick="startSequence(0)">${imgHtml('hedgehog')}<span>Начать с 1 уровня</span></button>
@@ -1713,6 +1768,8 @@ function generateSequence() {
     seq.push(lvl.items[Math.floor(Math.random() * lvl.items.length)]);
   }
   seqState.sequence = seq;
+  // Кнопки = ровно те же картинки, что в цепочке, в перемешанном порядке.
+  // Количество кнопок = количество карточек в цепочке.
   seqState.buttons = shuffle(seq.slice());
   seqState.input = [];
   seqState.locked = false;
@@ -1731,12 +1788,12 @@ function renderSequence() {
   showGame(html);
 
   const grid = document.getElementById('seq-grid');
-  const cols = seqState.buttons.length <= 3 ? seqState.buttons.length : 3;
-  grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  grid.innerHTML = '';
 
+  // Кнопки-ответы: ровно столько, сколько карточек в цепочке, и те же картинки
   seqState.buttons.forEach((item) => {
     const btn = document.createElement('button');
-    btn.className = 'seq-btn';
+    btn.className = 'seq-btn hidden-btn';
     btn.innerHTML = imgHtml(item);
     btn.onclick = () => seqClick(item, btn);
     grid.appendChild(btn);
@@ -1765,6 +1822,10 @@ function renderSlots() {
 function showSequence() {
   seqState.showing = true;
   seqState.locked = true;
+
+  // Скрываем кнопки на время показа
+  document.querySelectorAll('#seq-grid .seq-btn').forEach(b => b.classList.add('hidden-btn'));
+
   const display = document.getElementById('seq-display');
   const hint = document.getElementById('seq-hint');
   display.innerHTML = '';
@@ -1781,6 +1842,8 @@ function showSequence() {
         hint.textContent = '❓ Повтори цепочку!';
         seqState.showing = false;
         seqState.locked = false;
+        // Показываем кнопки
+        document.querySelectorAll('#seq-grid .seq-btn').forEach(b => b.classList.remove('hidden-btn'));
       }, 600);
     }
   }, 800);
@@ -1838,4 +1901,4 @@ function showMenu() {
 </script>
 
 </body>
- </html>
+     </html> 
