@@ -54,7 +54,6 @@
     border-radius: 16px; padding: 12px 14px; margin-bottom: 12px;
     text-align: left; font-size: 13px; color: #2d6a4f; line-height: 1.5;
   }
-  .rules-box b { color: #1b4332; }
   .rules-title { font-size: 14px; font-weight: 800; color: #1b4332; margin-bottom: 4px; }
 
   .progress-bar {
@@ -72,7 +71,6 @@
     margin-bottom: 8px; font-size: 13px; font-weight: 700; color: #40916c;
   }
 
-  .question-img { width: 110px; height: 110px; object-fit: contain; margin: 0 auto 8px; display: block; }
   .question-text { font-size: 16px; color: #1b4332; font-weight: 700; line-height: 1.4; margin-bottom: 14px; padding: 0 4px; }
   .answers { width: 100%; display: flex; flex-direction: column; gap: 8px; }
   .answer-btn {
@@ -112,6 +110,7 @@
   .scroll-list::-webkit-scrollbar { width: 6px; }
   .scroll-list::-webkit-scrollbar-thumb { background: #b7e4c7; border-radius: 3px; }
 
+  /* ===== НАЙДИ ПАРУ ===== */
   .memory-grid { display: grid; gap: 8px; width: 100%; margin-top: 8px; }
   .memory-card {
     aspect-ratio: 1; border-radius: 14px;
@@ -124,55 +123,38 @@
   .memory-card.flipped { background: #fff9e6; }
   .memory-card.matched { background: #95d5b2; border-color: #2d6a4f; cursor: default; }
 
+  /* ===== СОБЕРИ ПАЗЛ (фрагменты одной картинки) ===== */
   .puzzle-preview { width: 100px; height: 100px; object-fit: contain; margin-bottom: 6px; background: #fff9e6; border-radius: 16px; padding: 8px; border: 3px dashed #ffd166; }
   .puzzle-grid {
-    display: grid; gap: 4px; width: 100%; max-width: 280px;
+    display: grid; gap: 3px; width: 100%; max-width: 300px;
     aspect-ratio: 1; background: #e9f5db; padding: 4px;
     border-radius: 16px; border: 3px solid #b7e4c7; margin-bottom: 10px;
   }
-  .puzzle-cell {
-    background: #fff; border-radius: 8px; display: flex; align-items: center;
-    justify-content: center; cursor: pointer; border: 2px solid transparent;
-    transition: all 0.15s; user-select: none; padding: 4px;
+  .puzzle-tile {
+    border-radius: 6px; border: 2px solid #b7e4c7; cursor: pointer;
+    background-size: 300% 300%;
+    background-repeat: no-repeat;
+    transition: all 0.15s;
+    position: relative;
   }
-  .puzzle-cell img, .puzzle-cell .emoji-fallback { width: 100%; height: 100%; object-fit: contain; font-size: 30px; display: flex; align-items: center; justify-content: center; }
-  .puzzle-cell.selected { border-color: #ffb703; background: #fff9e6; transform: scale(1.05); }
-  .puzzle-cell.empty { background: #f1faee; cursor: default; }
+  .puzzle-tile.selected {
+    border-color: #ffb703;
+    box-shadow: 0 0 0 3px #ffb703;
+    transform: scale(1.04);
+    z-index: 2;
+  }
+  .puzzle-tile.empty {
+    background: #f1faee; border: 2px dashed #b7e4c7; cursor: default;
+  }
 
-  .sorting-pool {
-    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
-    margin-bottom: 10px; min-height: 70px; padding: 8px; background: #f1faee;
-    border-radius: 16px; border: 2px dashed #b7e4c7; width: 100%;
-  }
-  .sorting-item {
-    background: #fff9e6; border: 3px solid #ffd166; border-radius: 14px;
-    padding: 4px; cursor: pointer; box-shadow: 0 3px 0 #e0b94a;
-    transition: all 0.15s; display: flex; align-items: center;
-  }
-  .sorting-item img, .sorting-item .emoji-fallback { width: 42px; height: 42px; object-fit: contain; font-size: 32px; display: flex; align-items: center; justify-content: center; }
-  .sorting-item:active { transform: translateY(2px); box-shadow: 0 1px 0 #e0b94a; }
-  .sorting-item.selected { background: #ffd166; border-color: #e0b94a; transform: scale(1.08); }
-
-  .sorting-zones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
-  .sorting-zone {
-    background: #f8fff9; border: 3px solid #b7e4c7; border-radius: 16px;
-    padding: 6px; min-height: 100px; display: flex; flex-direction: column;
-    align-items: center; cursor: pointer; transition: all 0.15s;
-  }
-  .sorting-zone:hover, .sorting-zone.active { background: #e9f5db; border-color: #52b788; }
-  .sorting-zone .zone-title { margin-bottom: 4px; }
-  .sorting-zone .zone-title img, .sorting-zone .zone-title .emoji-fallback { width: 36px; height: 36px; object-fit: contain; font-size: 28px; display: flex; align-items: center; justify-content: center; }
-  .sorting-zone .zone-items { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
-  .sorting-zone .zone-item { padding: 2px; }
-  .sorting-zone .zone-item img, .sorting-zone .zone-item .emoji-fallback { width: 30px; height: 30px; object-fit: contain; font-size: 24px; display: flex; align-items: center; justify-content: center; }
-  .sorting-zone .zone-item.wrong img { filter: drop-shadow(0 0 4px red); }
-
+  /* ===== ПАЗЛ-ИСТОРИЯ ===== */
   .story-img { width: 100px; height: 100px; object-fit: contain; margin: 0 auto 8px; display: block; }
   .story-text {
     font-size: 15px; color: #1b4332; line-height: 1.5;
     background: #f1faee; padding: 12px 14px; border-radius: 16px;
     border: 2px solid #b7e4c7; margin-bottom: 12px;
   }
+  .story-step { font-size: 12px; color: #40916c; font-weight: 700; margin-bottom: 6px; }
   .story-choice {
     width: 100%; padding: 12px 14px; border-radius: 16px; border: 3px solid #b7e4c7;
     background: #fff9e6; font-size: 15px; font-weight: 700; color: #1b4332;
@@ -182,21 +164,7 @@
   }
   .story-choice:active { transform: translateY(2px); box-shadow: 0 1px 0 #e0b94a; }
 
-  .clue-img { width: 110px; height: 110px; object-fit: contain; margin: 0 auto 8px; display: block; }
-  .clue-text { font-size: 15px; color: #2d6a4f; font-weight: 700; margin-bottom: 12px; line-height: 1.4; }
-  .clue-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
-  .clue-option {
-    padding: 8px; border-radius: 16px; border: 3px solid #b7e4c7; background: #f8fff9;
-    cursor: pointer; transition: all 0.15s; font-family: inherit;
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
-    box-shadow: 0 3px 0 #d8f3dc; font-size: 13px; font-weight: 700; color: #1b4332;
-  }
-  .clue-option img, .clue-option .emoji-fallback { width: 50px; height: 50px; object-fit: contain; font-size: 40px; display: flex; align-items: center; justify-content: center; }
-  .clue-option:active { transform: translateY(2px); box-shadow: 0 1px 0 #d8f3dc; }
-  .clue-option.correct { background: #95d5b2; border-color: #2d6a4f; box-shadow: 0 3px 0 #2d6a4f; }
-  .clue-option.wrong { background: #ffb3b3; border-color: #c1121f; box-shadow: 0 3px 0 #c1121f; }
-  .clue-option:disabled { cursor: default; }
-
+  /* ===== МЕМОРИ-ЦЕПОЧКА ===== */
   .seq-display {
     width: 100%; min-height: 100px; display: flex; align-items: center;
     justify-content: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
@@ -212,24 +180,23 @@
   }
   .seq-btn img, .seq-btn .emoji-fallback { width: 60%; height: 60%; object-fit: contain; font-size: 48px; display: flex; align-items: center; justify-content: center; }
   .seq-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #e0b94a; }
-
-  .color-palette { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 10px; max-width: 320px; }
-  .color-swatch {
-    width: 32px; height: 32px; border-radius: 50%; border: 3px solid #fff;
-    box-shadow: 0 2px 0 #bbb; cursor: pointer; transition: all 0.15s;
+  .seq-input-slots {
+    display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;
+    margin-bottom: 10px; min-height: 60px; align-items: center;
   }
-  .color-swatch.active { transform: scale(1.15); box-shadow: 0 0 0 3px #ffb703, 0 2px 0 #bbb; }
-  .coloring-svg { width: 100%; max-width: 280px; background: #fff; border-radius: 16px; border: 3px solid #b7e4c7; padding: 6px; }
-  .coloring-svg svg { width: 100%; height: auto; display: block; }
-  .coloring-svg svg path, .coloring-svg svg circle, .coloring-svg svg ellipse, .coloring-svg svg polygon, .coloring-svg svg rect {
-    cursor: pointer; transition: fill 0.2s; stroke: #2d6a4f; stroke-width: 3;
+  .seq-slot {
+    width: 56px; height: 56px; border: 2px dashed #b7e4c7; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; background: #f8fff9;
   }
+  .seq-slot img, .seq-slot .emoji-fallback { width: 44px; height: 44px; object-fit: contain; font-size: 34px; display: flex; align-items: center; justify-content: center; }
+  .seq-slot.filled { border-style: solid; border-color: #52b788; background: #d8f3dc; }
+  .seq-slot.wrong { border-color: #c1121f; background: #ffb3b3; }
 
+  /* Финал */
   .final-emoji { font-size: 64px; margin-bottom: 6px; }
   .final-title { font-size: 22px; color: #2d6a4f; font-weight: 800; margin-bottom: 6px; }
   .final-score { font-size: 40px; font-weight: 900; color: #ffb703; text-shadow: 2px 2px 0 #e09f00; margin-bottom: 8px; }
   .final-message { font-size: 15px; color: #40916c; margin-bottom: 16px; line-height: 1.4; padding: 0 8px; }
-
   .start-btn { background: #ffb703; color: #3d2c00; padding: 13px 36px; font-size: 19px; box-shadow: 0 6px 0 #e09f00, 0 8px 16px rgba(0,0,0,0.15); }
   .start-btn:active { box-shadow: 0 2px 0 #e09f00; }
 
@@ -239,8 +206,8 @@
     .question-text { font-size: 14px; }
     .answer-btn { font-size: 13px; padding: 8px 10px; }
     .answer-btn img, .answer-btn .emoji-fallback { width: 28px; height: 28px; font-size: 22px; }
-    .menu-btn { font-size: 10px; padding: 10px 4px; }
-    .menu-btn img, .menu-btn .emoji-fallback { width: 36px; height: 36px; font-size: 30px; }
+    .menu-btn { font-size: 11px; padding: 10px 4px; }
+    .menu-btn img, .menu-btn .emoji-fallback { width: 38px; height: 38px; font-size: 30px; }
   }
 </style>
 </head>
@@ -251,30 +218,13 @@
     <div class="title-emoji">🌳📖🐾</div>
     <h1>Лесная азбука</h1>
     <p class="subtitle">Игровой центр по произведениям детских писателей</p>
-    <div class="menu-grid">
-      <button class="menu-btn" onclick="openQuizMenu()">${imgHtml('owl')}Викторина</button>
-      <button class="menu-btn" onclick="openMemoryMenu()">${imgHtml('fox')}Найди пару</button>
-      <button class="menu-btn" onclick="openPuzzleMenu()">${imgHtml('hedgehog')}Собери пазл</button>
-      <button class="menu-btn" onclick="openSortingMenu()">${imgHtml('yard')}Кто где живёт</button>
-      <button class="menu-btn" onclick="openStoryMenu()">${imgHtml('bird')}Пазл-история</button>
-      <button class="menu-btn" onclick="openClueMenu()">${imgHtml('mouse')}Угадай по следу</button>
-      <button class="menu-btn" onclick="openSequenceMenu()">${imgHtml('ant')}Мемори-цепочка</button>
-      <button class="menu-btn" onclick="openColoringMenu()">${imgHtml('bear')}Раскрась героя</button>
-    </div>
+    <div class="menu-grid" id="menu-grid"></div>
   </div>
   <div id="game-area" class="screen" style="display:none; width:100%;"></div>
 </div>
 
 <script>
-// ВНИМАНИЕ: menu.html-разметка выше использует ${imgHtml(...)} — это шаблонная строка,
-// но т.к. это HTML, её нужно заменить на обычный HTML. Ниже — исправленный вариант меню,
-// который подставляется JS при загрузке.
-document.getElementById('screen-menu').querySelectorAll('.menu-btn').forEach((btn, i) => {
-  const keys = ['owl','fox','hedgehog','yard','bird','mouse','ant','bear'];
-  btn.innerHTML = btn.innerHTML.replace(/\$\{imgHtml\('\w+'\)\}/g, '') ;
-});
-// Проще: перерисуем меню через JS после определения imgHtml (см. ниже)
-
+// ================== КАРТИНКИ ==================
 const IMG_DATA = {
   bianki: { file: "bianki.png", emoji: "🦉" },
   prishvin: { file: "prishvin.png", emoji: "🌿" },
@@ -321,24 +271,6 @@ function imgHtml(key, size) {
   return `<img src="${d.file}" alt="" style="${s}" onerror="this.outerHTML='<span class=\\'emoji-fallback\\' style=\\'${s}\\'>${d.emoji}</span>'">`;
 }
 
-// Перерисуем меню правильно (после определения imgHtml)
-const menuEl = document.getElementById('screen-menu');
-menuEl.innerHTML = `
-  <div class="title-emoji">🌳📖🐾</div>
-  <h1>Лесная азбука</h1>
-  <p class="subtitle">Игровой центр по произведениям детских писателей</p>
-  <div class="menu-grid">
-    <button class="menu-btn" onclick="openQuizMenu()">${imgHtml('owl')}Викторина</button>
-    <button class="menu-btn" onclick="openMemoryMenu()">${imgHtml('fox')}Найди пару</button>
-    <button class="menu-btn" onclick="openPuzzleMenu()">${imgHtml('hedgehog')}Собери пазл</button>
-    <button class="menu-btn" onclick="openSortingMenu()">${imgHtml('yard')}Кто где живёт</button>
-    <button class="menu-btn" onclick="openStoryMenu()">${imgHtml('bird')}Пазл-история</button>
-    <button class="menu-btn" onclick="openClueMenu()">${imgHtml('mouse')}Угадай по следу</button>
-    <button class="menu-btn" onclick="openSequenceMenu()">${imgHtml('ant')}Мемори-цепочка</button>
-    <button class="menu-btn" onclick="openColoringMenu()">${imgHtml('bear')}Раскрась героя</button>
-  </div>
-`;
-
 // ================== ДАННЫЕ ПРОИЗВЕДЕНИЙ ==================
 const works = [
   { title: "Лис и Мышонок", author: "В. Бианки", imgKey: "fox" },
@@ -384,7 +316,6 @@ const works = [
   { title: "Страшный рассказ", author: "Е. Чарушин", imgKey: "hedgehog" },
   { title: "Птичье озеро", author: "Е. Чарушин", imgKey: "duck" },
   { title: "Медвежонок", author: "Е. Чарушин", imgKey: "bear" },
-  // ЖИТКОВ
   { title: "Вечер", author: "Б. Житков", imgKey: "evening" },
   { title: "Что я видел", author: "Б. Житков", imgKey: "zhitkov" },
   { title: "Обвал", author: "Б. Житков", imgKey: "ice" },
@@ -416,6 +347,15 @@ function shuffle(arr) {
   }
   return a;
 }
+
+// ================== МЕНЮ ==================
+document.getElementById('menu-grid').innerHTML = `
+  <button class="menu-btn" onclick="openQuizMenu()">${imgHtml('owl')}Викторина</button>
+  <button class="menu-btn" onclick="openMemoryMenu()">${imgHtml('fox')}Найди пару</button>
+  <button class="menu-btn" onclick="openPuzzleMenu()">${imgHtml('hedgehog')}Собери пазл</button>
+  <button class="menu-btn" onclick="openStoryMenu()">${imgHtml('bird')}Пазл-история</button>
+  <button class="menu-btn" onclick="openSequenceMenu()">${imgHtml('ant')}Мемори-цепочка</button>
+`;
 
 // ================== 1. ВИКТОРИНА ==================
 const quizByWork = {
@@ -720,7 +660,6 @@ const quizByWork = {
     { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"zhitkov"}], correct: "Е. Чарушин" },
     { q: "Где живёт медвежонок?", imgKey: "tree", answers: [{t:"В лесу", k:"tree"}, {t:"Во дворе", k:"yard"}, {t:"В море", k:"sea"}, {t:"В доме", k:"house"}], correct: "В лесу" }
   ],
-  // ===== Б. ЖИТКОВ =====
   "Вечер": [
     { q: "О чём рассказ «Вечер»?", imgKey: "evening", answers: [{t:"О том, как приходит вечер", k:"evening"}, {t:"О море", k:"sea"}, {t:"О животных", k:"bear"}, {t:"О поезде", k:"house"}], correct: "О том, как приходит вечер" },
     { q: "Какое настроение у рассказа?", imgKey: "evening", answers: [{t:"Спокойное, тихое", k:"evening"}, {t:"Страшное", k:"wolf"}, {t:"Весёлое", k:"puppy"}, {t:"Грустное", k:"crow"}], correct: "Спокойное, тихое" },
@@ -865,6 +804,7 @@ function nextQuiz() {
   }
 }
 
+// ================== ФИНАЛ ==================
 function showFinal(score, total) {
   const percent = Math.round(score / total * 100);
   let emoji, title, message;
@@ -883,11 +823,33 @@ function showFinal(score, total) {
   showGame(html);
 }
 
-// ================== 2. НАЙДИ ПАРУ ==================
-const memorySets = {
-  easy: works.slice(0, 6).map(w => ({ id: w.title, imgKey: w.imgKey })),
-  medium: works.slice(0, 10).map(w => ({ id: w.title, imgKey: w.imgKey })),
-  hard: works.slice(0, 14).map(w => ({ id: w.title, imgKey: w.imgKey }))
+// ================== 2. НАЙДИ ПАРУ (исправлено) ==================
+// Ключи для пар — уникальные, без повторов. Одна картинка = одна пара.
+const memoryUniverse = [
+  { id: 'fox', imgKey: 'fox' },
+  { id: 'hedgehog', imgKey: 'hedgehog' },
+  { id: 'mouse', imgKey: 'mouse' },
+  { id: 'puppy', imgKey: 'puppy' },
+  { id: 'bear', imgKey: 'bear' },
+  { id: 'owl', imgKey: 'owl' },
+  { id: 'ant', imgKey: 'ant' },
+  { id: 'crane', imgKey: 'crane' },
+  { id: 'duck', imgKey: 'duck' },
+  { id: 'woodpecker', imgKey: 'woodpecker' },
+  { id: 'cat', imgKey: 'cat' },
+  { id: 'chicken', imgKey: 'chicken' },
+  { id: 'cow', imgKey: 'cow' },
+  { id: 'ram', imgKey: 'ram' },
+  { id: 'wolf', imgKey: 'wolf' },
+  { id: 'seal', imgKey: 'seal' },
+  { id: 'ice', imgKey: 'ice' },
+  { id: 'evening', imgKey: 'evening' }
+];
+
+const memoryLevels = {
+  easy: 6,
+  medium: 10,
+  hard: 14
 };
 
 function openMemoryMenu() {
@@ -895,7 +857,7 @@ function openMemoryMenu() {
     <h2>🃏 Найди пару</h2>
     <div class="rules-box">
       <div class="rules-title">📖 Как играть</div>
-      Нажимай на карточки. Открылись две одинаковые картинки — они остаются открытыми. Найди все пары!
+      Нажимай на карточки. Открылись две одинаковые картинки — они остаются открытыми. Найди все пары! Каждая картинка встречается ровно один раз.
     </div>
     <div class="mode-select">
       <button class="mode-btn" onclick="startMemory('easy')">${imgHtml('fox')}<span>6 пар</span></button>
@@ -910,21 +872,23 @@ function openMemoryMenu() {
 let memoryState = {};
 
 function startMemory(level) {
-  const set = memorySets[level];
+  const count = memoryLevels[level];
+  // Берём count уникальных картинок (без повторов), затем делаем по 2 карточки на каждую
+  const chosen = shuffle(memoryUniverse).slice(0, count);
   const cards = [];
-  set.forEach(item => {
-    cards.push({ pairId: item.id, imgKey: item.imgKey });
-    cards.push({ pairId: item.id, imgKey: item.imgKey });
+  chosen.forEach(item => {
+    cards.push({ pairId: item.id, imgKey: item.imgKey, uid: item.id + '_a' });
+    cards.push({ pairId: item.id, imgKey: item.imgKey, uid: item.id + '_b' });
   });
   const shuffled = shuffle(cards);
-  memoryState = { cards: shuffled, flipped: [], matched: 0, total: set.length, moves: 0, lock: false };
+  memoryState = { cards: shuffled, flipped: [], matched: 0, total: count, moves: 0, lock: false };
 
   const cols = level === 'easy' ? 4 : level === 'medium' ? 4 : 6;
   const html = `
     <h2>🃏 Найди пару</h2>
     <div class="quiz-header">
       <span>👆 Ходы: <span id="memory-moves">0</span></span>
-      <span>✅ Найдено: <span id="memory-found">0 / ${set.length}</span></span>
+      <span>✅ Найдено: <span id="memory-found">0 / ${count}</span></span>
     </div>
     <div class="memory-grid" id="memory-grid" style="grid-template-columns: repeat(${cols}, 1fr);"></div>
     <button class="btn back-btn" onclick="showMenu()">← В меню</button>
@@ -939,6 +903,7 @@ function renderMemory() {
   memoryState.cards.forEach((card, idx) => {
     const div = document.createElement('div');
     div.className = 'memory-card';
+    div.dataset.uid = card.uid;
     div.onclick = () => flipCard(idx);
     grid.appendChild(div);
   });
@@ -961,7 +926,8 @@ function flipCard(idx) {
     document.getElementById('memory-moves').textContent = memoryState.moves;
     const [a, b] = memoryState.flipped;
 
-    if (a.card.pairId === b.card.pairId && a.idx !== b.idx) {
+    // Проверка: одинаковый pairId, но разные карточки (uid)
+    if (a.card.pairId === b.card.pairId && a.card.uid !== b.card.uid) {
       setTimeout(() => {
         a.el.classList.add('matched');
         b.el.classList.add('matched');
@@ -970,7 +936,7 @@ function flipCard(idx) {
         memoryState.flipped = [];
         memoryState.lock = false;
         if (memoryState.matched === memoryState.total) {
-          setTimeout(() => showFinal(memoryState.total, memoryState.total), 300);
+          setTimeout(() => showFinal(memoryState.total, memoryState.total), 400);
         }
       }, 500);
     } else {
@@ -986,11 +952,20 @@ function flipCard(idx) {
   }
 }
 
-// ================== 3. СОБЕРИ ПАЗЛ ==================
+// ================== 3. СОБЕРИ ПАЗЛ (фрагменты одной картинки) ==================
 const puzzleImages = [
-  { imgKey: "hedgehog" }, { imgKey: "mouse" }, { imgKey: "owl" }, { imgKey: "crane" },
-  { imgKey: "dandelion" }, { imgKey: "puppy" }, { imgKey: "wolf" }, { imgKey: "bear" },
-  { imgKey: "cow" }, { imgKey: "fox" }, { imgKey: "seal" }, { imgKey: "evening" }
+  { imgKey: "hedgehog", title: "Ёжик" },
+  { imgKey: "mouse", title: "Мышонок" },
+  { imgKey: "owl", title: "Сова" },
+  { imgKey: "crane", title: "Журка" },
+  { imgKey: "dandelion", title: "Золотой луг" },
+  { imgKey: "puppy", title: "Щенок" },
+  { imgKey: "wolf", title: "Волчишко" },
+  { imgKey: "bear", title: "Медвежонок" },
+  { imgKey: "cow", title: "Корова" },
+  { imgKey: "fox", title: "Лиса" },
+  { imgKey: "seal", title: "Тюлень" },
+  { imgKey: "evening", title: "Вечер" }
 ];
 
 function openPuzzleMenu() {
@@ -998,13 +973,13 @@ function openPuzzleMenu() {
     <h2>🧩 Собери пазл</h2>
     <div class="rules-box">
       <div class="rules-title">📖 Как играть</div>
-      Нажми на две плитки — они поменяются местами. Собери картинку целиком!
+      Нажми на две плитки — они поменяются местами. Каждая плитка — это кусочек картинки. Собери картинку целиком!
     </div>
     <div class="mode-select scroll-list">
       ${puzzleImages.map((p, i) => `
         <button class="mode-btn" onclick="startPuzzle(${i}, 3)">
           ${imgHtml(p.imgKey)}
-          <span>Пазл ${i + 1}</span>
+          <span>${p.title}</span>
         </button>
       `).join('')}
     </div>
@@ -1018,6 +993,7 @@ let puzzleState = {};
 function startPuzzle(imgIdx, size) {
   const img = puzzleImages[imgIdx];
   const total = size * size;
+  // tiles[i] = какой фрагмент сейчас на месте i (0..total-1). null — пустая.
   const tiles = [];
   for (let i = 0; i < total; i++) tiles.push(i === total - 1 ? null : i);
   puzzleState = { img, size, tiles, selected: null };
@@ -1025,6 +1001,7 @@ function startPuzzle(imgIdx, size) {
   const html = `
     <h2>🧩 Собери пазл</h2>
     ${imgHtml(img.imgKey, 100)}
+    <p class="subtitle">Собери картинку из её же кусочков</p>
     <div class="puzzle-grid" id="puzzle-grid" style="grid-template-columns: repeat(${size}, 1fr);"></div>
     <div class="feedback" id="puzzle-feedback"></div>
     <button class="btn back-btn" onclick="showMenu()">← В меню</button>
@@ -1036,12 +1013,24 @@ function startPuzzle(imgIdx, size) {
 function renderPuzzle() {
   const grid = document.getElementById('puzzle-grid');
   grid.innerHTML = '';
-  const { tiles, img } = puzzleState;
+  const { tiles, img, size } = puzzleState;
+  const file = IMG_DATA[img.imgKey].file;
   tiles.forEach((tile, idx) => {
     const cell = document.createElement('div');
-    cell.className = 'puzzle-cell';
-    if (tile === null) cell.classList.add('empty');
-    else cell.innerHTML = imgHtml(img.imgKey);
+    cell.className = 'puzzle-tile';
+    if (tile === null) {
+      cell.classList.add('empty');
+    } else {
+      // Какой фрагмент картинки показывать: row/col из tile
+      const row = Math.floor(tile / size);
+      const col = tile % size;
+      // background-position в процентах для 3x3: 0%, 50%, 100%
+      const posX = size === 1 ? 0 : (col / (size - 1)) * 100;
+      const posY = size === 1 ? 0 : (row / (size - 1)) * 100;
+      cell.style.backgroundImage = `url("${file}")`;
+      cell.style.backgroundPosition = `${posX}% ${posY}%`;
+      cell.style.backgroundSize = `${size * 100}% ${size * 100}%`;
+    }
     if (puzzleState.selected === idx) cell.classList.add('selected');
     cell.onclick = () => clickPuzzleTile(idx);
     grid.appendChild(cell);
@@ -1080,132 +1069,120 @@ function checkPuzzleWin() {
   }
 }
 
-// ================== 4. КТО ГДЕ ЖИВЁТ ==================
-const sortingData = {
-  zones: [
-    { id: 'les', imgKey: 'tree' },
-    { id: 'dvor', imgKey: 'yard' },
-    { id: 'more', imgKey: 'sea' },
-    { id: 'gnezdo', imgKey: 'nest' }
-  ],
-  items: [
-    { imgKey: 'hedgehog', zone: 'les' }, { imgKey: 'fox', zone: 'les' }, { imgKey: 'bear', zone: 'les' },
-    { imgKey: 'owl', zone: 'les' }, { imgKey: 'ant', zone: 'les' }, { imgKey: 'tit', zone: 'les' },
-    { imgKey: 'woodpecker', zone: 'les' }, { imgKey: 'wolf', zone: 'les' },
-    { imgKey: 'chicken', zone: 'dvor' }, { imgKey: 'cow', zone: 'dvor' }, { imgKey: 'ram', zone: 'dvor' },
-    { imgKey: 'puppy', zone: 'dvor' }, { imgKey: 'cat', zone: 'dvor' }, { imgKey: 'house', zone: 'dvor' },
-    { imgKey: 'mouse', zone: 'dvor' },
-    { imgKey: 'duck', zone: 'more' }, { imgKey: 'crane', zone: 'more' },
-    { imgKey: 'seal', zone: 'more' }, { imgKey: 'ice', zone: 'more' },
-    { imgKey: 'sparrow', zone: 'gnezdo' }, { imgKey: 'bird', zone: 'gnezdo' },
-    { imgKey: 'magpie', zone: 'gnezdo' }, { imgKey: 'crow', zone: 'gnezdo' }
-  ]
-};
-
-function openSortingMenu() {
-  const html = `
-    <h2>🏠 Кто где живёт</h2>
-    <div class="rules-box">
-      <div class="rules-title">📖 Как играть</div>
-      Нажми на картинку животного, потом на домик, где оно живёт. Если правильно — животное останется в домике.
-    </div>
-    <div class="mode-select">
-      <button class="mode-btn" onclick="startSorting(6)">${imgHtml('hedgehog')}<span>6 животных</span></button>
-      <button class="mode-btn" onclick="startSorting(12)">${imgHtml('fox')}<span>12 животных</span></button>
-      <button class="mode-btn" onclick="startSorting(20)">${imgHtml('bear')}<span>20 животных</span></button>
-    </div>
-    <button class="btn back-btn" onclick="showMenu()">← В меню</button>
-  `;
-  showGame(html);
-}
-
-let sortState = {};
-
-function startSorting(count) {
-  const items = shuffle(sortingData.items).slice(0, count);
-  sortState = { items, zones: sortingData.zones, selected: null, placed: {} };
-  sortState.zones.forEach(z => sortState.placed[z.id] = []);
-
-  const html = `
-    <h2>🏠 Кто где живёт</h2>
-    <div class="sorting-pool" id="sorting-pool"></div>
-    <div class="sorting-zones" id="sorting-zones"></div>
-    <div class="feedback" id="sorting-feedback"></div>
-    <button class="btn back-btn" onclick="showMenu()">← В меню</button>
-  `;
-  showGame(html);
-  renderSorting();
-}
-
-function renderSorting() {
-  const pool = document.getElementById('sorting-pool');
-  pool.innerHTML = '';
-  sortState.items.forEach((item, idx) => {
-    if (Object.values(sortState.placed).flat().includes(idx)) return;
-    const div = document.createElement('div');
-    div.className = 'sorting-item';
-    if (sortState.selected === idx) div.classList.add('selected');
-    div.innerHTML = imgHtml(item.imgKey);
-    div.onclick = () => selectSortingItem(idx);
-    pool.appendChild(div);
-  });
-
-  const zonesEl = document.getElementById('sorting-zones');
-  zonesEl.innerHTML = '';
-  sortState.zones.forEach(zone => {
-    const zoneEl = document.createElement('div');
-    zoneEl.className = 'sorting-zone';
-    zoneEl.innerHTML = `
-      <div class="zone-title">${imgHtml(zone.imgKey, 36)}</div>
-      <div class="zone-items">${sortState.placed[zone.id].map(i => {
-        const it = sortState.items[i];
-        return `<div class="zone-item ${it.zone === zone.id ? 'correct' : 'wrong'}">${imgHtml(it.imgKey, 30)}</div>`;
-      }).join('')}</div>
-    `;
-    zoneEl.onclick = () => placeInZone(zone.id);
-    zonesEl.appendChild(zoneEl);
-  });
-}
-
-function selectSortingItem(idx) {
-  sortState.selected = idx;
-  renderSorting();
-}
-
-function placeInZone(zoneId) {
-  if (sortState.selected === null) return;
-  const idx = sortState.selected;
-  sortState.placed[zoneId].push(idx);
-  sortState.selected = null;
-  renderSorting();
-
-  const totalPlaced = Object.values(sortState.placed).flat().length;
-  if (totalPlaced === sortState.items.length) {
-    const correct = sortState.items.filter((it, i) => sortState.placed[it.zone].includes(i)).length;
-    setTimeout(() => showFinal(correct, sortState.items.length), 800);
-  }
-}
-
-// ================== 5. ПАЗЛ-ИСТОРИЯ ==================
+// ================== 4. ПАЗЛ-ИСТОРИЯ (длинные истории с ветвлениями) ==================
 const stories = [
   {
-    title: "Мышонок Пик и путешествие",
+    title: "Мышонок Пик и большое путешествие",
     start: "start",
     nodes: {
       start: {
         imgKey: "mouse",
-        text: "Мышонок Пик оказался на кораблике и плывёт по реке. Впереди летит чайка. Что делать?",
+        text: "Мышонок Пик попал на кораблик и плывёт по реке. Впереди — чайка. Что делать?",
         choices: [
           { text: "Спрятаться под лавкой", next: "hide" },
           { text: "Познакомиться с чайкой", next: "meet" },
           { text: "Грести быстрее", next: "row" }
         ]
       },
-      hide: { imgKey: "mouse", text: "Ты спрятался. Чайка улетела. Но ты пропустил интересное знакомство.", choices: [{ text: "Плыть дальше", next: "end1" }] },
-      meet: { imgKey: "bird", text: "Чайка оказалась доброй. Она показала тебе дорогу к берегу!", choices: [{ text: "Плыть дальше", next: "end2" }] },
-      row: { imgKey: "sea", text: "Ты грёб изо всех сил. Кораблик прибило к берегу — ты спасся!", choices: [{ text: "Плыть дальше", next: "end2" }] },
-      end1: { imgKey: "mouse", text: "Ты вернулся домой, но многому не научился. Конец.", choices: [], final: true },
-      end2: { imgKey: "mouse", text: "Ты вернулся домой героем-мореплавателем! Конец.", choices: [], final: true }
+      hide: {
+        imgKey: "mouse",
+        text: "Ты спрятался. Чайка улетела. Но кораблик прибило к берегу — ты на незнакомом месте.",
+        choices: [
+          { text: "Идти в лес", next: "forest" },
+          { text: "Идти по берегу", next: "shore" }
+        ]
+      },
+      meet: {
+        imgKey: "bird",
+        text: "Чайка оказалась доброй. Она показала дорогу к берегу. Но на берегу тебя ждут новые встречи.",
+        choices: [
+          { text: "Поблагодарить и плыть", next: "shore" },
+          { text: "Спросить, где еда", next: "food" }
+        ]
+      },
+      row: {
+        imgKey: "sea",
+        text: "Ты грёб изо всех сил. Кораблик прибило к берегу. Ты устал, но спасся.",
+        choices: [
+          { text: "Отдохнуть в траве", next: "rest" },
+          { text: "Искать дом", next: "forest" }
+        ]
+      },
+      forest: {
+        imgKey: "tree",
+        text: "В лесу ты встретил муравья. Он спешил домой и предложил идти вместе.",
+        choices: [
+          { text: "Пойти с муравьём", next: "ant_path" },
+          { text: "Остаться в лесу", next: "lost" }
+        ]
+      },
+      shore: {
+        imgKey: "sea",
+        text: "На берегу ты нашёл старую лодку. В ней — кусочек хлеба.",
+        choices: [
+          { text: "Поесть и идти дальше", next: "food" },
+          { text: "Спрятаться в лодке", next: "rest" }
+        ]
+      },
+      food: {
+        imgKey: "bread",
+        text: "Ты подкрепился. Силы вернулись! Теперь можно идти дальше.",
+        choices: [
+          { text: "Идти к лесу", next: "forest" },
+          { text: "Плыть по реке", next: "shore" }
+        ]
+      },
+      rest: {
+        imgKey: "tree",
+        text: "Ты отдохнул в траве. Проснулся — рядом сидит заяц.",
+        choices: [
+          { text: "Познакомиться с зайцем", next: "hare" },
+          { text: "Убежать", next: "lost" }
+        ]
+      },
+      ant_path: {
+        imgKey: "ant",
+        text: "Муравей показал тебе дорогу к норе. Но по пути — ручей.",
+        choices: [
+          { text: "Переплыть ручей", next: "swim" },
+          { text: "Искать мостик", next: "bridge" }
+        ]
+      },
+      hare: {
+        imgKey: "puppy",
+        text: "Заяц оказался добрым. Он показал тебе тропинку к дому.",
+        choices: [
+          { text: "Идти по тропинке", next: "end_good" },
+          { text: "Остаться с зайцем", next: "end_happy" }
+        ]
+      },
+      swim: {
+        imgKey: "sea",
+        text: "Ты переплыл ручей. Впереди — знакомая речка!",
+        choices: [
+          { text: "Плыть по речке", next: "end_good" },
+          { text: "Идти по берегу", next: "end_ok" }
+        ]
+      },
+      bridge: {
+        imgKey: "tree",
+        text: "Ты нашёл мостик из веточки. Перешёл ручей и увидел дом!",
+        choices: [
+          { text: "Бежать домой", next: "end_good" }
+        ]
+      },
+      lost: {
+        imgKey: "tree",
+        text: "Ты потерялся. Стало темно. Но вдруг — знакомая тропинка!",
+        choices: [
+          { text: "Идти по тропинке", next: "end_ok" },
+          { text: "Сесть и ждать", next: "end_meh" }
+        ]
+      },
+      end_good: { imgKey: "mouse", text: "Ты вернулся домой героем-мореплавателем! Конец.", choices: [], final: true },
+      end_happy: { imgKey: "mouse", text: "Ты остался с зайцем, но потом всё равно вернулся домой. Конец.", choices: [], final: true },
+      end_ok: { imgKey: "mouse", text: "Ты добрался до дома, но не без приключений. Конец.", choices: [], final: true },
+      end_meh: { imgKey: "mouse", text: "Ты переночевал в лесу. Утром всё-таки нашёл дорогу. Конец.", choices: [], final: true }
     }
   },
   {
@@ -1221,10 +1198,87 @@ const stories = [
           { text: "Бежать самому", next: "run" }
         ]
       },
-      forest: { imgKey: "tree", text: "В лесу ты встретил паука. Он показал короткую дорогу!", choices: [{ text: "Спасибо, паучок!", next: "end_good" }] },
-      beetle: { imgKey: "ant", text: "Жук посадил тебя на спину и домчал до муравейника!", choices: [{ text: "Спасибо, жук!", next: "end_good" }] },
-      run: { imgKey: "ant", text: "Ты бежал изо всех сил, но не успел. Пришлось ночевать под листом.", choices: [{ text: "Найти ночлег", next: "end_meh" }] },
+      forest: {
+        imgKey: "tree",
+        text: "В лесу ты встретил паука. Он показал короткую дорогу.",
+        choices: [
+          { text: "Поблагодарить и идти", next: "path1" },
+          { text: "Спросить, где ручей", next: "stream" }
+        ]
+      },
+      beetle: {
+        imgKey: "ant",
+        text: "Жук посадил тебя на спину и домчал до поляны.",
+        choices: [
+          { text: "Поблагодарить жука", next: "path1" },
+          { text: "Спросить, далеко ли дом", next: "ask" }
+        ]
+      },
+      run: {
+        imgKey: "ant",
+        text: "Ты бежал изо всех сил, но не успел. Пришлось ночевать под листом.",
+        choices: [
+          { text: "Искать ночлег", next: "sleep" },
+          { text: "Бежать дальше", next: "run2" }
+        ]
+      },
+      path1: {
+        imgKey: "tree",
+        text: "Ты вышел на поляну. Впереди — два пути: через луг или через ручей.",
+        choices: [
+          { text: "Через луг", next: "meadow" },
+          { text: "Через ручей", next: "stream" }
+        ]
+      },
+      ask: {
+        imgKey: "ant",
+        text: "Жук сказал: до дома близко! Но надо перейти ручей.",
+        choices: [
+          { text: "Идти к ручью", next: "stream" },
+          { text: "Идти через луг", next: "meadow" }
+        ]
+      },
+      stream: {
+        imgKey: "sea",
+        text: "У ручья ты встретил водомерку. Она предложила перевезти тебя.",
+        choices: [
+          { text: "Согласиться", next: "cross" },
+          { text: "Искать другой путь", next: "meadow" }
+        ]
+      },
+      meadow: {
+        imgKey: "flower",
+        text: "На лугу ты встретил бабочку. Она показала короткую дорогу.",
+        choices: [
+          { text: "Пойти за бабочкой", next: "end_good" },
+          { text: "Остаться на лугу", next: "end_ok" }
+        ]
+      },
+      cross: {
+        imgKey: "sea",
+        text: "Водомерка перевезла тебя через ручей. Впереди — муравейник!",
+        choices: [
+          { text: "Бежать домой", next: "end_good" },
+          { text: "Поблагодарить водомерку", next: "end_good" }
+        ]
+      },
+      sleep: {
+        imgKey: "tree",
+        text: "Ты нашёл сухой лист и уснул. Утром — снова в путь.",
+        choices: [
+          { text: "Идти к дому", next: "end_ok" },
+          { text: "Искать друзей", next: "end_meh" }
+        ]
+      },
+      run2: {
+        imgKey: "ant",
+        text: "Ты бежал всю ночь. Утром увидел муравейник!",
+        choices: [
+          { text: "Бежать к нему", next: "end_good" }
+        ]
+      },
       end_good: { imgKey: "ant", text: "Ты успел домой! Муравьи гордятся тобой!", choices: [], final: true },
+      end_ok: { imgKey: "ant", text: "Ты пришёл домой, но с опозданием. Конец.", choices: [], final: true },
       end_meh: { imgKey: "ant", text: "Ты не успел домой, но переночевал в лесу. Конец.", choices: [], final: true }
     }
   },
@@ -1241,11 +1295,78 @@ const stories = [
           { text: "Позвать маму", next: "mom" }
         ]
       },
-      chase: { imgKey: "bird", text: "Птичка улетела. Тюпа расстроился.", choices: [{ text: "Что дальше?", next: "end_sad" }] },
-      meet: { imgKey: "puppy", text: "Птичка оказалась доброй. Они подружились!", choices: [{ text: "Что дальше?", next: "end_happy" }] },
-      mom: { imgKey: "house", text: "Мама сказала: «Тюпа, не гоняйся за птицами, лучше подружись».", choices: [{ text: "Послушаться маму", next: "meet" }] },
-      end_sad: { imgKey: "puppy", text: "Тюпа понял, что лучше дружить, а не гоняться. Конец.", choices: [], final: true },
-      end_happy: { imgKey: "puppy", text: "Тюпа и птичка стали лучшими друзьями! Конец.", choices: [], final: true }
+      chase: {
+        imgKey: "bird",
+        text: "Птичка улетела. Тюпа расстроился.",
+        choices: [
+          { text: "Искать птичку", next: "search" },
+          { text: "Вернуться домой", next: "home" }
+        ]
+      },
+      meet: {
+        imgKey: "puppy",
+        text: "Птичка оказалась доброй. Они подружились!",
+        choices: [
+          { text: "Играть с птичкой", next: "play" },
+          { text: "Показать маме", next: "show_mom" }
+        ]
+      },
+      mom: {
+        imgKey: "house",
+        text: "Мама сказала: «Тюпа, не гоняйся за птицами, лучше подружись».",
+        choices: [
+          { text: "Послушаться маму", next: "meet" },
+          { text: "Всё равно погнаться", next: "chase" }
+        ]
+      },
+      search: {
+        imgKey: "tree",
+        text: "Ты искал птичку в лесу. Встретил ёжика.",
+        choices: [
+          { text: "Спросить у ёжика", next: "hedgehog_help" },
+          { text: "Искать дальше", next: "home" }
+        ]
+      },
+      hedgehog_help: {
+        imgKey: "hedgehog",
+        text: "Ёжик сказал, что птичка улетела к озеру.",
+        choices: [
+          { text: "Идти к озеру", next: "lake" },
+          { text: "Вернуться домой", next: "home" }
+        ]
+      },
+      lake: {
+        imgKey: "duck",
+        text: "На озере ты увидел много птиц. Среди них — твоя знакомая!",
+        choices: [
+          { text: "Подружиться", next: "end_happy" },
+          { text: "Наблюдать издалека", next: "end_ok" }
+        ]
+      },
+      play: {
+        imgKey: "puppy",
+        text: "Вы играли весь день. Тюпа понял, что дружить интереснее!",
+        choices: [
+          { text: "Пойти домой", next: "end_happy" }
+        ]
+      },
+      show_mom: {
+        imgKey: "house",
+        text: "Мама похвалила Тюпу за доброту.",
+        choices: [
+          { text: "Играть дальше", next: "play" },
+          { text: "Спать", next: "end_happy" }
+        ]
+      },
+      home: {
+        imgKey: "house",
+        text: "Ты вернулся домой. Тюпа понял, что лучше дружить, а не гоняться.",
+        choices: [
+          { text: "Уснуть", next: "end_ok" }
+        ]
+      },
+      end_happy: { imgKey: "puppy", text: "Тюпа и птичка стали лучшими друзьями! Конец.", choices: [], final: true },
+      end_ok: { imgKey: "puppy", text: "Тюпа понял, что лучше дружить, а не гоняться. Конец.", choices: [], final: true }
     }
   },
   {
@@ -1261,11 +1382,78 @@ const stories = [
           { text: "Ждать весны", next: "wait" }
         ]
       },
-      food: { imgKey: "tit", text: "Ты нашла корм в лесу. День прошёл с пользой.", choices: [{ text: "Дальше", next: "end_good" }] },
-      people: { imgKey: "house", text: "Люди насыпали корм в кормушку. Ты спаслась от голода!", choices: [{ text: "Дальше", next: "end_good" }] },
-      wait: { imgKey: "snow", text: "Ты просидела в дупле, но голод не ждёт...", choices: [{ text: "Дальше", next: "end_meh" }] },
+      food: {
+        imgKey: "tit",
+        text: "Ты нашла корм в лесу. День прошёл с пользой.",
+        choices: [
+          { text: "Искать ещё", next: "food2" },
+          { text: "Лететь к людям", next: "people" }
+        ]
+      },
+      people: {
+        imgKey: "house",
+        text: "Люди насыпали корм в кормушку. Ты спаслась от голода!",
+        choices: [
+          { text: "Остаться у людей", next: "stay" },
+          { text: "Лететь в лес", next: "forest" }
+        ]
+      },
+      wait: {
+        imgKey: "snow",
+        text: "Ты просидела в дупле, но голод не ждёт...",
+        choices: [
+          { text: "Искать корм", next: "food" },
+          { text: "Ждать дальше", next: "wait2" }
+        ]
+      },
+      food2: {
+        imgKey: "tree",
+        text: "Ты нашла ещё корм. Теперь можно и отдохнуть.",
+        choices: [
+          { text: "Отдохнуть", next: "rest" },
+          { text: "Лететь к людям", next: "people" }
+        ]
+      },
+      stay: {
+        imgKey: "house",
+        text: "Ты осталась у людей. Тебя подкармливают каждый день.",
+        choices: [
+          { text: "Ждать весны", next: "spring" },
+          { text: "Лететь в лес", next: "forest" }
+        ]
+      },
+      forest: {
+        imgKey: "tree",
+        text: "В лесу ты встретила других синиц. Они показали, где корм.",
+        choices: [
+          { text: "Идти с ними", next: "spring" },
+          { text: "Искать самой", next: "food" }
+        ]
+      },
+      rest: {
+        imgKey: "tree",
+        text: "Ты отдохнула. Проснулась — весна!",
+        choices: [
+          { text: "Лететь гулять", next: "spring" }
+        ]
+      },
+      wait2: {
+        imgKey: "snow",
+        text: "Ты просидела ещё немного. Но голод сильнее — пришлось искать корм.",
+        choices: [
+          { text: "Искать корм", next: "food" }
+        ]
+      },
+      spring: {
+        imgKey: "flower",
+        text: "Пришла весна! Всё зазеленело, запели птицы.",
+        choices: [
+          { text: "Радоваться весне", next: "end_good" },
+          { text: "Лететь в лес", next: "end_ok" }
+        ]
+      },
       end_good: { imgKey: "tit", text: "Ты прожила зиму и увидела весну! Конец.", choices: [], final: true },
-      end_meh: { imgKey: "tit", text: "Зимой надо искать корм. Ты поняла это и вернулась к другим синицам. Конец.", choices: [], final: true }
+      end_ok: { imgKey: "tit", text: "Ты пережила зиму. Конец.", choices: [], final: true }
     }
   },
   {
@@ -1281,10 +1469,73 @@ const stories = [
           { text: "Старик вернул Сову", next: "return" }
         ]
       },
-      mice: { imgKey: "mouse", text: "Без Совы развелись мыши. Они всё погрызли!", choices: [{ text: "Дальше", next: "end_bad" }] },
-      better: { imgKey: "tree", text: "Такого не случилось. Без Совы лес не стал лучше.", choices: [{ text: "Вернуться к началу", next: "start" }] },
-      return: { imgKey: "owl", text: "Старик понял ошибку и вернул Сову. Лес снова ожил!", choices: [{ text: "Дальше", next: "end_good" }] },
-      end_bad: { imgKey: "owl", text: "Старик понял: Сова нужна лесу. Конец.", choices: [], final: true },
+      mice: {
+        imgKey: "mouse",
+        text: "Без Совы развелись мыши. Они всё погрызли!",
+        choices: [
+          { text: "Идти к старику", next: "to_old" },
+          { text: "Наблюдать", next: "watch" }
+        ]
+      },
+      better: {
+        imgKey: "tree",
+        text: "Такого не случилось. Без Совы лес не стал лучше.",
+        choices: [
+          { text: "Вернуться к началу", next: "start" }
+        ]
+      },
+      return: {
+        imgKey: "owl",
+        text: "Старик понял ошибку и вернул Сову. Лес снова ожил!",
+        choices: [
+          { text: "Поблагодарить Сову", next: "thanks" },
+          { text: "Проверить лес", next: "check" }
+        ]
+      },
+      to_old: {
+        imgKey: "house",
+        text: "Старик увидел, что случилось. Он пошёл искать Сову.",
+        choices: [
+          { text: "Найти Сову", next: "find_owl" },
+          { text: "Позвать Сову", next: "call_owl" }
+        ]
+      },
+      watch: {
+        imgKey: "tree",
+        text: "Ты наблюдал, как мыши грызут всё вокруг. Пора что-то делать!",
+        choices: [
+          { text: "Позвать Сову", next: "call_owl" },
+          { text: "Идти к старику", next: "to_old" }
+        ]
+      },
+      find_owl: {
+        imgKey: "owl",
+        text: "Ты нашёл Сову в дупле. Она вернулась в лес!",
+        choices: [
+          { text: "Радоваться", next: "end_good" }
+        ]
+      },
+      call_owl: {
+        imgKey: "owl",
+        text: "Сова услышала зов и прилетела. Мыши убежали!",
+        choices: [
+          { text: "Поблагодарить Сову", next: "thanks" }
+        ]
+      },
+      thanks: {
+        imgKey: "owl",
+        text: "Старик и Сова стали друзьями. Лес снова ожил.",
+        choices: [
+          { text: "Гулять по лесу", next: "end_good" }
+        ]
+      },
+      check: {
+        imgKey: "tree",
+        text: "Ты проверил лес — всё в порядке. Сова на месте.",
+        choices: [
+          { text: "Вернуться домой", next: "end_good" }
+        ]
+      },
       end_good: { imgKey: "owl", text: "Старик и Сова стали друзьями! Конец.", choices: [], final: true }
     }
   },
@@ -1301,11 +1552,62 @@ const stories = [
           { text: "Кричать", next: "cry" }
         ]
       },
-      wait: { imgKey: "ice", text: "Ты ждал. И пришли люди — они спасли тебя!", choices: [{ text: "Дальше", next: "end_good" }] },
-      swim: { imgKey: "sea", text: "Ты поплыл, но льдина уплыла. Пришлось добираться до берега.", choices: [{ text: "Дальше", next: "end_meh" }] },
-      cry: { imgKey: "seal", text: "Ты кричал, и тебя услышали моряки!", choices: [{ text: "Дальше", next: "end_good" }] },
+      wait: {
+        imgKey: "ice",
+        text: "Ты ждал. Ветер гнал льдину всё дальше.",
+        choices: [
+          { text: "Плыть самому", next: "swim" },
+          { text: "Ждать дальше", next: "wait2" }
+        ]
+      },
+      swim: {
+        imgKey: "sea",
+        text: "Ты поплыл. Льдина уплыла. Пришлось добираться до берега.",
+        choices: [
+          { text: "Плыть к берегу", next: "shore" },
+          { text: "Искать другую льдину", next: "ice2" }
+        ]
+      },
+      cry: {
+        imgKey: "seal",
+        text: "Ты кричал, и тебя услышали моряки!",
+        choices: [
+          { text: "Плыть к кораблю", next: "ship" },
+          { text: "Ждать", next: "wait" }
+        ]
+      },
+      wait2: {
+        imgKey: "ice",
+        text: "Ты ждал ещё. Льдина подтаяла — пора действовать!",
+        choices: [
+          { text: "Плыть к берегу", next: "shore" },
+          { text: "Кричать", next: "cry" }
+        ]
+      },
+      shore: {
+        imgKey: "sea",
+        text: "Ты доплыл до берега. Устал, но спасён!",
+        choices: [
+          { text: "Отдохнуть", next: "end_good" },
+          { text: "Искать друзей", next: "end_ok" }
+        ]
+      },
+      ice2: {
+        imgKey: "ice",
+        text: "Ты нашёл другую льдину. На ней — рыбаки!",
+        choices: [
+          { text: "Плыть к ним", next: "ship" }
+        ]
+      },
+      ship: {
+        imgKey: "sea",
+        text: "Моряки подняли тебя на борт. Ты спасён!",
+        choices: [
+          { text: "Радоваться", next: "end_good" }
+        ]
+      },
       end_good: { imgKey: "seal", text: "Ты спасён! Конец.", choices: [], final: true },
-      end_meh: { imgKey: "seal", text: "Ты добрался до берега сам. Конец.", choices: [], final: true }
+      end_ok: { imgKey: "seal", text: "Ты добрался до берега сам. Конец.", choices: [], final: true }
     }
   }
 ];
@@ -1315,7 +1617,7 @@ function openStoryMenu() {
     <h2>📖 Пазл-история</h2>
     <div class="rules-box">
       <div class="rules-title">📖 Как играть</div>
-      Читай историю и выбирай, что делать дальше. От твоего выбора зависит, чем закончится сказка!
+      Читай историю и выбирай, что делать дальше. От твоего выбора зависит, чем закончится сказка! В каждой истории — несколько шагов и разные концовки.
     </div>
     <div class="mode-select scroll-list">
       ${stories.map((s, i) => `
@@ -1333,15 +1635,17 @@ function openStoryMenu() {
 let storyState = {};
 
 function startStory(idx) {
-  storyState = { story: stories[idx], node: "start" };
+  storyState = { story: stories[idx], node: "start", step: 1 };
   renderStory();
 }
 
 function renderStory() {
   const story = storyState.story;
   const node = story.nodes[storyState.node];
+  const totalSteps = Object.keys(story.nodes).length;
   const html = `
     <h2>📖 ${story.title}</h2>
+    <div class="story-step">Шаг ${storyState.step}</div>
     ${imgHtml(node.imgKey, 100)}
     <div class="story-text">${node.text}</div>
     <div class="story-choices" id="story-choices"></div>
@@ -1363,6 +1667,7 @@ function renderStory() {
       btn.textContent = c.text;
       btn.onclick = () => {
         storyState.node = c.next;
+        storyState.step++;
         renderStory();
       };
       choicesEl.appendChild(btn);
@@ -1370,122 +1675,7 @@ function renderStory() {
   }
 }
 
-// ================== 6. УГАДАЙ ПО СЛЕДУ ==================
-const clueItems = [
-  { imgKey: "hedgehog", clue: "Маленький, колючий. Живёт в лесу. Его зовут Колючий Бок.", answer: "Ёжик", wrong: ["Лиса", "Медведь", "Заяц"] },
-  { imgKey: "mouse", clue: "Маленький, серый. Плавал на кораблике. Вернулся домой.", answer: "Мышонок Пик", wrong: ["Кот", "Щенок", "Ёж"] },
-  { imgKey: "puppy", clue: "Щенок. Не ловит птиц. Друг птичек.", answer: "Тюпа", wrong: ["Томка", "Медвежонок", "Волчишко"] },
-  { imgKey: "puppy", clue: "Щенок. Учился плавать. Его звали...", answer: "Томка", wrong: ["Тюпа", "Лисёнок", "Зайчонок"] },
-  { imgKey: "owl", clue: "Ночная птица. Старик её прогнал. Лес без неё заболел.", answer: "Сова", wrong: ["Дятел", "Ворона", "Сорока"] },
-  { imgKey: "crane", clue: "Большая птица. Приручил человек. Из рассказа Пришвина.", answer: "Журка", wrong: ["Утка", "Гусь", "Лебедь"] },
-  { imgKey: "dandelion", clue: "Жёлтые цветы. Днём раскрываются. Луг становится золотым.", answer: "Золотой луг", wrong: ["Лесная поляна", "Солнечный день", "Жёлтый песок"] },
-  { imgKey: "ant", clue: "Маленький. Спешил домой. Ему помогали звери.", answer: "Муравьишка", wrong: ["Жук", "Паук", "Пчела"] },
-  { imgKey: "tit", clue: "Маленькая птичка. Зимой искала корм. Ведёт календарь.", answer: "Синичка Зинька", wrong: ["Воробей", "Снегирь", "Сорока"] },
-  { imgKey: "wolf", clue: "Лесной зверь. Учился жить в лесу. Герой Чарушина.", answer: "Волчишко", wrong: ["Лисёнок", "Медвежонок", "Зайчонок"] },
-  { imgKey: "cow", clue: "Домашнее животное. Даёт молоко. Героиня Чарушина.", answer: "Корова", wrong: ["Коза", "Овца", "Лошадь"] },
-  { imgKey: "ram", clue: "Домашнее животное. Пасётся на лугу. Герой Чарушина.", answer: "Баран", wrong: ["Козёл", "Бык", "Конь"] },
-  { imgKey: "woodpecker", clue: "Стучит по дереву. Лечит деревья. Лесной доктор.", answer: "Дятел", wrong: ["Сова", "Ворона", "Сорока"] },
-  { imgKey: "cat", clue: "Домашнее животное. Поссорилась с собакой. Героиня Пришвина.", answer: "Кошка", wrong: ["Собака", "Мышь", "Кролик"] },
-  { imgKey: "bear", clue: "Большой зверь. Купала медвежат. Герой Бианки.", answer: "Медведь", wrong: ["Волк", "Лис", "Заяц"] },
-  { imgKey: "chicken", clue: "Домашняя птица. Заботится о цыплятах. Героиня Чарушина.", answer: "Курочка", wrong: ["Утка", "Гусыня", "Индюшка"] },
-  { imgKey: "bird", clue: "Маленькая птичка. Живёт в гнезде. Поёт песни.", answer: "Гаечка", wrong: ["Воробей", "Синица", "Снегирь"] },
-  { imgKey: "snow", clue: "Белая книга. По ней читают следы. Зимняя история.", answer: "Снежная книга", wrong: ["Зимняя сказка", "Белая книга", "Снежный лес"] },
-  { imgKey: "bread", clue: "Его приносит дедушка из леса. Так называется рассказ.", answer: "Лисичкин хлеб", wrong: ["Бабушкин пирог", "Лесной хлеб", "Дедушкин обед"] },
-  { imgKey: "duck", clue: "Птица. Плывёт по воде. Ребята хотели поймать утят.", answer: "Утка с утятами", wrong: ["Гусь с гусятами", "Курочка с цыплятами", "Лебедь с птенцами"] },
-  { imgKey: "bird", clue: "Спорят, чей лучше. У дятла — долбить. У цапли — ловить рыбу.", answer: "Чей нос лучше?", wrong: ["Чей хвост лучше?", "Чьи уши лучше?", "Чьи лапы лучше?"] },
-  { imgKey: "fox", clue: "Нужен для разных дел. Лиса заметает следы. Так называется рассказ.", answer: "Хвосты", wrong: ["Лапы", "Уши", "Носы"] },
-  { imgKey: "bird", clue: "Подкинули в чужое гнездо. Высиживала другая птица. Герой Бианки.", answer: "Подкидыш", wrong: ["Птенец", "Яйцо", "Гнездо"] },
-  { imgKey: "puppy", clue: "Первая охота. Учился охотиться. Герой Бианки.", answer: "Первая охота", wrong: ["Первая прогулка", "Первая встреча", "Первая игра"] },
-  // Житков
-  { imgKey: "seal", clue: "Он оказался на льдине в море. Его спасли.", answer: "Тюлень", wrong: ["Медведь", "Морж", "Кот"] },
-  { imgKey: "evening", clue: "Он приходит каждый день. Становится тихо и темно.", answer: "Вечер", wrong: ["Утро", "Полдень", "Ночь"] },
-  { imgKey: "zhitkov", clue: "Писатель, который написал «Что я видел».", answer: "Б. Житков", wrong: ["В. Бианки", "М. Пришвин", "Е. Чарушин"] },
-  { imgKey: "ice", clue: "Он может случиться в горах. Падают камни и снег.", answer: "Обвал", wrong: ["Дождь", "Гроза", "Ветер"] }
-];
-
-function openClueMenu() {
-  const html = `
-    <h2>🔍 Угадай по следу</h2>
-    <div class="rules-box">
-      <div class="rules-title">📖 Как играть</div>
-      Прочитай подсказку и выбери правильный ответ из четырёх вариантов. Если угадаешь — получишь звезду!
-    </div>
-    <div class="mode-select">
-      <button class="mode-btn" onclick="startClue(8)">${imgHtml('hedgehog')}<span>8 загадок</span></button>
-      <button class="mode-btn" onclick="startClue(16)">${imgHtml('fox')}<span>16 загадок</span></button>
-      <button class="mode-btn" onclick="startClue(28)">${imgHtml('bear')}<span>28 загадок</span></button>
-    </div>
-    <button class="btn back-btn" onclick="showMenu()">← В меню</button>
-  `;
-  showGame(html);
-}
-
-let clueState = {};
-
-function startClue(count) {
-  clueState = { items: shuffle(clueItems).slice(0, count), index: 0, score: 0, answered: false };
-  renderClue();
-}
-
-function renderClue() {
-  const item = clueState.items[clueState.index];
-  const total = clueState.items.length;
-  const options = shuffle([item.answer, ...item.wrong]);
-
-  const html = `
-    <h2>🔍 Угадай по следу</h2>
-    <div class="progress-bar"><div class="progress-fill" style="width:${(clueState.index / total) * 100}%"></div></div>
-    <div class="quiz-header">
-      <span>⭐ ${clueState.score}</span>
-      <span>${clueState.index + 1} / ${total}</span>
-    </div>
-    ${imgHtml(item.imgKey, 110)}
-    <div class="clue-text">${item.clue}</div>
-    <div class="clue-options" id="clue-options"></div>
-    <div class="feedback" id="clue-feedback"></div>
-    <button class="next-btn" id="clue-next" onclick="nextClue()">Дальше →</button>
-    <button class="btn back-btn" onclick="showMenu()">← В меню</button>
-  `;
-  showGame(html);
-  const optsEl = document.getElementById('clue-options');
-  options.forEach(opt => {
-    const btn = document.createElement('button');
-    btn.className = 'clue-option';
-    btn.innerHTML = `<span>${opt}</span>`;
-    btn.onclick = () => selectClue(opt, btn);
-    optsEl.appendChild(btn);
-  });
-  clueState.answered = false;
-}
-
-function selectClue(opt, btn) {
-  if (clueState.answered) return;
-  clueState.answered = true;
-  const item = clueState.items[clueState.index];
-  const allBtns = document.querySelectorAll('#clue-options .clue-option');
-  allBtns.forEach(b => b.disabled = true);
-
-  if (opt === item.answer) {
-    btn.classList.add('correct');
-    clueState.score++;
-    document.getElementById('clue-feedback').textContent = '✅ Правильно!';
-    document.getElementById('clue-feedback').style.color = '#2d6a4f';
-  } else {
-    btn.classList.add('wrong');
-    allBtns.forEach(b => { if (b.textContent.includes(item.answer)) b.classList.add('correct'); });
-    document.getElementById('clue-feedback').textContent = '❌ Не угадал';
-    document.getElementById('clue-feedback').style.color = '#c1121f';
-  }
-  document.getElementById('clue-next').classList.add('show');
-}
-
-function nextClue() {
-  clueState.index++;
-  if (clueState.index < clueState.items.length) renderClue();
-  else showFinal(clueState.score, clueState.items.length);
-}
-
-// ================== 7. МЕМОРИ-ЦЕПОЧКА ==================
+// ================== 5. МЕМОРИ-ЦЕПОЧКА (исправлено) ==================
 const seqLevels = [
   { items: ['hedgehog', 'fox'], length: 3 },
   { items: ['hedgehog', 'fox', 'mouse'], length: 3 },
@@ -1502,7 +1692,7 @@ function openSequenceMenu() {
     <h2>🧠 Мемори-цепочка</h2>
     <div class="rules-box">
       <div class="rules-title">📖 Как играть</div>
-      Смотри на картинки — они появляются по очереди. Запомни порядок и повтори его, нажимая на кнопки внизу. С каждым уровнем цепочка длиннее!
+      Смотри на картинки — они появляются по очереди. Запомни порядок и повтори его, нажимая на кнопки внизу. Картинки должны идти в том же порядке! С каждым уровнем цепочка длиннее.
     </div>
     <div class="mode-select">
       <button class="mode-btn" onclick="startSequence(0)">${imgHtml('hedgehog')}<span>Начать с 1 уровня</span></button>
@@ -1517,7 +1707,7 @@ function openSequenceMenu() {
 let seqState = {};
 
 function startSequence(levelIdx) {
-  seqState = { level: levelIdx, score: 0, sequence: [], input: [], showing: false };
+  seqState = { level: levelIdx, score: 0, sequence: [], input: [], showing: false, locked: false };
   generateSequence();
   renderSequence();
 }
@@ -1530,6 +1720,7 @@ function generateSequence() {
   }
   seqState.sequence = seq;
   seqState.input = [];
+  seqState.locked = false;
 }
 
 function renderSequence() {
@@ -1539,6 +1730,7 @@ function renderSequence() {
     <div class="seq-status">Уровень ${seqState.level + 1} из ${seqLevels.length} · ⭐ ${seqState.score}</div>
     <div class="seq-display" id="seq-display"></div>
     <div class="seq-status" id="seq-hint">👀 Запоминай...</div>
+    <div class="seq-input-slots" id="seq-slots"></div>
     <div class="seq-grid" id="seq-grid"></div>
     <button class="btn back-btn" onclick="showMenu()">← В меню</button>
   `;
@@ -1551,11 +1743,29 @@ function renderSequence() {
     btn.onclick = () => seqClick(item);
     grid.appendChild(btn);
   });
+  renderSlots();
   showSequence();
+}
+
+function renderSlots() {
+  const slots = document.getElementById('seq-slots');
+  if (!slots) return;
+  slots.innerHTML = '';
+  const total = seqState.sequence.length;
+  for (let i = 0; i < total; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'seq-slot';
+    if (i < seqState.input.length) {
+      slot.classList.add('filled');
+      slot.innerHTML = imgHtml(seqState.input[i], 44);
+    }
+    slots.appendChild(slot);
+  }
 }
 
 function showSequence() {
   seqState.showing = true;
+  seqState.locked = true;
   const display = document.getElementById('seq-display');
   const hint = document.getElementById('seq-hint');
   display.innerHTML = '';
@@ -1571,30 +1781,38 @@ function showSequence() {
         display.innerHTML = '';
         hint.textContent = '❓ Повтори цепочку!';
         seqState.showing = false;
-      }, 500);
+        seqState.locked = false;
+      }, 600);
     }
   }, 800);
 }
 
 function seqClick(item) {
-  if (seqState.showing) return;
-  seqState.input.push(item);
-  const display = document.getElementById('seq-display');
-  display.innerHTML = seqState.input.map(i => imgHtml(i, 60)).join('');
+  if (seqState.showing || seqState.locked) return;
+  const nextIdx = seqState.input.length;
+  if (nextIdx >= seqState.sequence.length) return;
 
-  const idx = seqState.input.length - 1;
-  if (seqState.input[idx] !== seqState.sequence[idx]) {
+  // Проверяем именно этот шаг
+  if (item !== seqState.sequence[nextIdx]) {
     document.getElementById('seq-hint').textContent = '❌ Неправильно! Смотри ещё раз';
+    const slot = document.querySelectorAll('#seq-slots .seq-slot')[nextIdx];
+    if (slot) slot.classList.add('wrong');
+    seqState.locked = true;
     setTimeout(() => {
       seqState.input = [];
+      renderSlots();
       showSequence();
     }, 1500);
     return;
   }
 
+  seqState.input.push(item);
+  renderSlots();
+
   if (seqState.input.length === seqState.sequence.length) {
     seqState.score++;
     document.getElementById('seq-hint').textContent = '✅ Правильно! Молодец!';
+    seqState.locked = true;
     setTimeout(() => {
       if (seqState.level < seqLevels.length - 1) {
         seqState.level++;
@@ -1605,152 +1823,6 @@ function seqClick(item) {
       }
     }, 1200);
   }
-}
-
-// ================== 8. РАСКРАСЬ ГЕРОЯ ==================
-const coloringImages = [
-  { title: "Ёжик", imgKey: "hedgehog", svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="100" cy="140" rx="70" ry="45" fill="#ffffff" data-region="body" stroke="#2d6a4f" stroke-width="3"/>
-      <ellipse cx="100" cy="95" rx="45" ry="40" fill="#ffffff" data-region="head" stroke="#2d6a4f" stroke-width="3"/>
-      <circle cx="85" cy="90" r="7" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="2"/>
-      <circle cx="115" cy="90" r="7" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="2"/>
-      <ellipse cx="100" cy="108" rx="8" ry="6" fill="#ffffff" data-region="nose" stroke="#2d6a4f" stroke-width="2"/>
-      <path d="M50 120 L60 95 L70 120 Z" fill="#ffffff" data-region="spike" stroke="#2d6a4f" stroke-width="2"/>
-      <path d="M70 100 L80 75 L90 100 Z" fill="#ffffff" data-region="spike" stroke="#2d6a4f" stroke-width="2"/>
-      <path d="M90 90 L100 65 L110 90 Z" fill="#ffffff" data-region="spike" stroke="#2d6a4f" stroke-width="2"/>
-      <path d="M110 100 L120 75 L130 100 Z" fill="#ffffff" data-region="spike" stroke="#2d6a4f" stroke-width="2"/>
-      <path d="M130 120 L140 95 L150 120 Z" fill="#ffffff" data-region="spike" stroke="#2d6a4f" stroke-width="2"/>
-    </svg>` },
-  { title: "Мышонок", imgKey: "mouse", svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="100" cy="135" rx="55" ry="40" fill="#ffffff" data-region="body" stroke="#2d6a4f" stroke-width="3"/>
-      <circle cx="100" cy="85" r="42" fill="#ffffff" data-region="head" stroke="#2d6a4f" stroke-width="3"/>
-      <circle cx="65" cy="62" r="18" fill="#ffffff" data-region="ear" stroke="#2d6a4f" stroke-width="3"/>
-      <circle cx="135" cy="62" r="18" fill="#ffffff" data-region="ear" stroke="#2d6a4f" stroke-width="3"/>
-      <circle cx="85" cy="80" r="6" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="2"/>
-      <circle cx="115" cy="80" r="6" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="2"/>
-      <ellipse cx="100" cy="98" rx="8" ry="6" fill="#ffffff" data-region="nose" stroke="#2d6a4f" stroke-width="2"/>
-      <path d="M100 104 Q95 115 88 118" stroke="#2d6a4f" fill="none" stroke-width="2"/>
-      <path d="M100 104 Q105 115 112 118" stroke="#2d6a4f" fill="none" stroke-width="2"/>
-    </svg>` },
-  { title: "Щенок", imgKey: "puppy", svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="100" cy="145" rx="60" ry="42" fill="#ffffff" data-region="body" stroke="#2d6a4f" stroke-width="3"/>
-      <circle cx="100" cy="90" r="46" fill="#ffffff" data-region="head" stroke="#2d6a4f" stroke-width="3"/>
-      <ellipse cx="68" cy="58" rx="14" ry="22" fill="#ffffff" data-region="ear" stroke="#2d6a4f" stroke-width="3"/>
-      <ellipse cx="132" cy="58" rx="14" ry="22" fill="#ffffff" data-region="ear" stroke="#2d6a4f" stroke-width="3"/>
-      <circle cx="82" cy="86" r="7" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="2"/>
-      <circle cx="118" cy="86" r="7" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="2"/>
-      <ellipse cx="100" cy="108" rx="12" ry="9" fill="#ffffff" data-region="nose" stroke="#2d6a4f" stroke-width="2"/>
-      <path d="M100 117 Q95 128 88 130" stroke="#2d6a4f" fill="none" stroke-width="2"/>
-      <path d="M100 117 Q105 128 112 130" stroke="#2d6a4f" fill="none" stroke-width="2"/>
-    </svg>` },
-  { title: "Сова", imgKey: "owl", svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="100" cy="135" rx="62" ry="55" fill="#ffffff" data-region="body" stroke="#2d6a4f" stroke-width="3"/>
-      <circle cx="100" cy="88" r="46" fill="#ffffff" data-region="head" stroke="#2d6a4f" stroke-width="3"/>
-      <circle cx="80" cy="82" r="16" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="3"/>
-      <circle cx="120" cy="82" r="16" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="3"/>
-      <circle cx="80" cy="82" r="6" fill="#ffffff" data-region="pupil" stroke="#2d6a4f" stroke-width="2"/>
-      <circle cx="120" cy="82" r="6" fill="#ffffff" data-region="pupil" stroke="#2d6a4f" stroke-width="2"/>
-      <path d="M95 100 L100 116 L105 100 Z" fill="#ffffff" data-region="beak" stroke="#2d6a4f" stroke-width="2"/>
-      <ellipse cx="58" cy="140" rx="16" ry="26" fill="#ffffff" data-region="wing" stroke="#2d6a4f" stroke-width="3"/>
-      <ellipse cx="142" cy="140" rx="16" ry="26" fill="#ffffff" data-region="wing" stroke="#2d6a4f" stroke-width="3"/>
-    </svg>` },
-  { title: "Волк", imgKey: "wolf", svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="100" cy="145" rx="55" ry="42" fill="#ffffff" data-region="body" stroke="#2d6a4f" stroke-width="3"/>
-      <circle cx="100" cy="90" r="44" fill="#ffffff" data-region="head" stroke="#2d6a4f" stroke-width="3"/>
-      <path d="M68 62 L74 30 L96 62 Z" fill="#ffffff" data-region="ear" stroke="#2d6a4f" stroke-width="3"/>
-      <path d="M132 62 L126 30 L104 62 Z" fill="#ffffff" data-region="ear" stroke="#2d6a4f" stroke-width="3"/>
-      <circle cx="82" cy="88" r="7" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="2"/>
-      <circle cx="118" cy="88" r="7" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="2"/>
-      <ellipse cx="100" cy="110" rx="12" ry="9" fill="#ffffff" data-region="nose" stroke="#2d6a4f" stroke-width="2"/>
-      <path d="M100 119 Q95 130 88 132" stroke="#2d6a4f" fill="none" stroke-width="2"/>
-      <path d="M100 119 Q105 130 112 132" stroke="#2d6a4f" fill="none" stroke-width="2"/>
-    </svg>` },
-  { title: "Медведь", imgKey: "bear", svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="100" cy="145" rx="62" ry="48" fill="#ffffff" data-region="body" stroke="#2d6a4f" stroke-width="3"/>
-      <circle cx="100" cy="90" r="46" fill="#ffffff" data-region="head" stroke="#2d6a4f" stroke-width="3"/>
-      <circle cx="64" cy="54" r="20" fill="#ffffff" data-region="ear" stroke="#2d6a4f" stroke-width="3"/>
-      <circle cx="136" cy="54" r="20" fill="#ffffff" data-region="ear" stroke="#2d6a4f" stroke-width="3"/>
-      <circle cx="82" cy="86" r="7" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="2"/>
-      <circle cx="118" cy="86" r="7" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="2"/>
-      <ellipse cx="100" cy="108" rx="14" ry="10" fill="#ffffff" data-region="nose" stroke="#2d6a4f" stroke-width="2"/>
-      <ellipse cx="100" cy="128" rx="18" ry="12" fill="#ffffff" data-region="mouth" stroke="#2d6a4f" stroke-width="2"/>
-    </svg>` },
-  { title: "Тюлень", imgKey: "seal", svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="100" cy="140" rx="70" ry="42" fill="#ffffff" data-region="body" stroke="#2d6a4f" stroke-width="3"/>
-      <circle cx="100" cy="90" r="40" fill="#ffffff" data-region="head" stroke="#2d6a4f" stroke-width="3"/>
-      <circle cx="85" cy="85" r="6" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="2"/>
-      <circle cx="115" cy="85" r="6" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="2"/>
-      <ellipse cx="100" cy="102" rx="8" ry="6" fill="#ffffff" data-region="nose" stroke="#2d6a4f" stroke-width="2"/>
-      <ellipse cx="60" cy="150" rx="20" ry="12" fill="#ffffff" data-region="flipper" stroke="#2d6a4f" stroke-width="3"/>
-      <ellipse cx="140" cy="150" rx="20" ry="12" fill="#ffffff" data-region="flipper" stroke="#2d6a4f" stroke-width="3"/>
-    </svg>` }
-];
-
-const coloringPalette = [
-  '#ff6b6b', '#ffa94d', '#ffd43b', '#a9e34b', '#69db7c',
-  '#38d9a9', '#4dabf7', '#748ffc', '#b197fc', '#f783ac',
-  '#8d6e63', '#495057'
-];
-
-let coloringState = {};
-
-function openColoringMenu() {
-  const html = `
-    <h2>🎨 Раскрась героя</h2>
-    <div class="rules-box">
-      <div class="rules-title">📖 Как играть</div>
-      Выбери картинку. Потом выбери цвет в палитре и нажми на любую часть картинки — она раскрасится! Можно раскрашивать разными цветами.
-    </div>
-    <div class="mode-select">
-      ${coloringImages.map((c, i) => `
-        <button class="mode-btn" onclick="startColoring(${i})">
-          ${imgHtml(c.imgKey)}
-          <span>${c.title}</span>
-        </button>
-      `).join('')}
-    </div>
-    <button class="btn back-btn" onclick="showMenu()">← В меню</button>
-  `;
-  showGame(html);
-}
-
-function startColoring(idx) {
-  coloringState = { img: coloringImages[idx], color: coloringPalette[0] };
-  renderColoring();
-}
-
-function renderColoring() {
-  const html = `
-    <h2>🎨 ${coloringState.img.title}</h2>
-    <div class="color-palette" id="color-palette"></div>
-    <div class="coloring-svg" id="coloring-svg">${coloringState.img.svg}</div>
-    <button class="btn back-btn" onclick="openColoringMenu()">← К картинкам</button>
-  `;
-  showGame(html);
-
-  const palette = document.getElementById('color-palette');
-  coloringPalette.forEach(color => {
-    const swatch = document.createElement('div');
-    swatch.className = 'color-swatch';
-    swatch.style.background = color;
-    if (color === coloringState.color) swatch.classList.add('active');
-    swatch.onclick = () => selectColor(color);
-    palette.appendChild(swatch);
-  });
-
-  document.querySelectorAll('#coloring-svg [data-region]').forEach(el => {
-    el.onclick = () => {
-      el.style.fill = coloringState.color;
-    };
-  });
-}
-
-function selectColor(color) {
-  coloringState.color = color;
-  document.querySelectorAll('.color-swatch').forEach(s => {
-    s.classList.remove('active');
-    if (s.style.background === color || s.style.backgroundColor === color) s.classList.add('active');
-  });
 }
 
 // ================== ОБЩИЕ ФУНКЦИИ ==================
