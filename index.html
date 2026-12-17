@@ -964,7 +964,7 @@ function flipCard(idx) {
   }
 }
 
-// ================== 3. СОБЕРИ ПАЗЛ (перемешан с самого начала, 3 уровня) ==================
+// ================== 3. СОБЕРИ ПАЗЛ ==================
 const puzzleImages = [
   { imgKey: "hedgehog", title: "Ёжик" },
   { imgKey: "mouse", title: "Мышонок" },
@@ -1038,7 +1038,6 @@ function startPuzzle(imgIdx, size) {
   const img = puzzleImages[imgIdx];
   const total = size * size;
 
-  // Перемешиваем до тех пор, пока пазл не будет точно разобран
   let tiles;
   do {
     tiles = [];
@@ -1726,14 +1725,14 @@ function renderStory() {
 
 // ================== 5. МЕМОРИ-ЦЕПОЧКА ==================
 const seqLevels = [
-  { items: ['hedgehog', 'fox'], length: 3 },
+  { items: ['hedgehog', 'fox'], length: 2 },
   { items: ['hedgehog', 'fox', 'mouse'], length: 3 },
   { items: ['hedgehog', 'fox', 'mouse', 'owl'], length: 4 },
-  { items: ['hedgehog', 'fox', 'mouse', 'owl'], length: 4 },
-  { items: ['hedgehog', 'fox', 'mouse', 'owl'], length: 5 },
-  { items: ['hedgehog', 'fox', 'mouse', 'owl'], length: 5 },
-  { items: ['hedgehog', 'fox', 'mouse', 'owl'], length: 6 },
-  { items: ['hedgehog', 'fox', 'mouse', 'owl'], length: 7 }
+  { items: ['hedgehog', 'fox', 'mouse', 'owl', 'ant'], length: 4 },
+  { items: ['hedgehog', 'fox', 'mouse', 'owl', 'ant'], length: 5 },
+  { items: ['hedgehog', 'fox', 'mouse', 'owl', 'ant', 'crane'], length: 5 },
+  { items: ['hedgehog', 'fox', 'mouse', 'owl', 'ant', 'crane'], length: 6 },
+  { items: ['hedgehog', 'fox', 'mouse', 'owl', 'ant', 'crane', 'duck'], length: 7 }
 ];
 
 function openSequenceMenu() {
@@ -1741,7 +1740,7 @@ function openSequenceMenu() {
     <h2>🧠 Мемори-цепочка</h2>
     <div class="rules-box">
       <div class="rules-title">📖 Как играть</div>
-      Смотри на картинки — они появляются по очереди. Запомни порядок и повтори его, нажимая на кнопки внизу. Кнопок ровно столько же, сколько картинок в цепочке! Картинки должны идти в том же порядке. С каждым уровнем цепочка длиннее.
+      Смотри на картинки — они появляются по очереди. Запомни порядок и повтори его, нажимая на кнопки внизу. В цепочке все картинки разные, без повторов. Кнопок ровно столько же, сколько картинок в цепочке. Картинки должны идти в том же порядке! С каждым уровнем цепочка длиннее.
     </div>
     <div class="mode-select">
       <button class="mode-btn" onclick="startSequence(0)">${imgHtml('hedgehog')}<span>Начать с 1 уровня</span></button>
@@ -1763,14 +1762,10 @@ function startSequence(levelIdx) {
 
 function generateSequence() {
   const lvl = seqLevels[seqState.level];
-  const seq = [];
-  for (let i = 0; i < lvl.length; i++) {
-    seq.push(lvl.items[Math.floor(Math.random() * lvl.items.length)]);
-  }
-  seqState.sequence = seq;
-  // Кнопки = ровно те же картинки, что в цепочке, в перемешанном порядке.
-  // Количество кнопок = количество карточек в цепочке.
-  seqState.buttons = shuffle(seq.slice());
+  const unique = Array.from(new Set(lvl.items));
+  const picked = shuffle(unique).slice(0, lvl.length);
+  seqState.sequence = shuffle(picked);
+  seqState.buttons = shuffle(picked);
   seqState.input = [];
   seqState.locked = false;
 }
@@ -1790,7 +1785,6 @@ function renderSequence() {
   const grid = document.getElementById('seq-grid');
   grid.innerHTML = '';
 
-  // Кнопки-ответы: ровно столько, сколько карточек в цепочке, и те же картинки
   seqState.buttons.forEach((item) => {
     const btn = document.createElement('button');
     btn.className = 'seq-btn hidden-btn';
@@ -1823,7 +1817,6 @@ function showSequence() {
   seqState.showing = true;
   seqState.locked = true;
 
-  // Скрываем кнопки на время показа
   document.querySelectorAll('#seq-grid .seq-btn').forEach(b => b.classList.add('hidden-btn'));
 
   const display = document.getElementById('seq-display');
@@ -1842,7 +1835,6 @@ function showSequence() {
         hint.textContent = '❓ Повтори цепочку!';
         seqState.showing = false;
         seqState.locked = false;
-        // Показываем кнопки
         document.querySelectorAll('#seq-grid .seq-btn').forEach(b => b.classList.remove('hidden-btn'));
       }, 600);
     }
@@ -1901,4 +1893,4 @@ function showMenu() {
 </script>
 
 </body>
-     </html> 
+ </html>
