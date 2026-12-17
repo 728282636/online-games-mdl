@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Лесная азбука — игровой центр</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Segoe UI', 'Comic Sans MS', 'Arial Rounded MT Bold', sans-serif;
+    background: linear-gradient(160deg, #c8f0d8 0%, #a8e6cf 40%, #dcedc1 100%);
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 10px; touch-action: manipulation;
+  }
+  .game-container {
+    width: 100%; max-width: 480px; background: #fffdf5; border-radius: 32px;
+    box-shadow: 0 12px 0 #7cb89a, 0 20px 30px rgba(0,0,0,0.15);
+    padding: 18px 16px 22px; border: 4px solid #fff; position: relative;
+    overflow: hidden; min-height: 620px;
+  }
+  .screen { display: none; flex-direction: column; align-items: center; text-align: center; animation: fadeIn 0.3s ease; }
+  .screen.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .title-emoji { font-size: 48px; margin-bottom: 4px; animation: bounce 2s infinite; }
+  @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+  h1 { font-size: 24px; color: #2d6a4f; letter-spacing: 1px; margin-bottom: 4px; text-shadow: 2px 2px 0 #b7e4c7; }
+  h2 { font-size: 18px; color: #2d6a4f; margin-bottom: 8px; }
+  .subtitle { font-size: 13px; color: #40916c; margin-bottom: 10px; font-weight: 600; }
+
+  .btn { border: none; border-radius: 50px; font-family: inherit; font-weight: 800; cursor: pointer; transition: all 0.1s; }
+  .btn:active { transform: translateY(3px); }
+
+  .back-btn {
+    background: #e9f5db; color: #2d6a4f; padding: 9px 20px; font-size: 13px;
+    box-shadow: 0 4px 0 #b7e4c7; margin-top: 12px;
+  }
+  .back-btn:active { box-shadow: 0 1px 0 #b7e4c7; }
+
+  .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 6px; }
+  .menu-btn {
+    background: linear-gradient(135deg, #fff9e6, #f1faee);
+    border: 3px solid #ffd166; border-radius: 20px; padding: 12px 6px;
+    font-family: inherit; font-weight: 800; font-size: 12px; color: #2d6a4f;
+    cursor: pointer; box-shadow: 0 4px 0 #e0b94a; transition: all 0.1s;
+    display: flex; flex-direction: column; align-items: center; gap: 6px; line-height: 1.2;
+  }
+  .menu-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #e0b94a; }
+  .menu-btn img, .menu-btn .emoji-fallback { width: 44px; height: 44px; object-fit: contain; font-size: 36px; display: flex; align-items: center; justify-content: center; }
+
+  .rules-box {
+    width: 100%; background: #fff9e6; border: 3px dashed #ffd166;
+    border-radius: 16px; padding: 12px 14px; margin-bottom: 12px;
+    text-align: left; font-size: 13px; color: #2d6a4f; line-height: 1.5;
+  }
+  .rules-box b { color: #1b4332; }
+  .rules-title { font-size: 14px; font-weight: 800; color: #1b4332; margin-bottom: 4px; }
+
+  .progress-bar {
+    width: 100%; height: 12px; background: #e0e0e0; border-radius: 10px;
+    margin-bottom: 12px; overflow: hidden; border: 2px solid #fff;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, #52b788, #95d5b2);
+    border-radius: 10px; transition: width 0.3s ease; width: 0%;
+  }
+
+  .quiz-header {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px; font-size: 13px; font-weight: 700; color: #40916c;
+  }
+
+  .question-img { width: 110px; height: 110px; object-fit: contain; margin: 0 auto 8px; display: block; }
+  .question-text { font-size: 16px; color: #1b4332; font-weight: 700; line-height: 1.4; margin-bottom: 14px; padding: 0 4px; }
+  .answers { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+  .answer-btn {
+    width: 100%; padding: 10px 12px; border-radius: 16px; border: 3px solid #b7e4c7;
+    background: #f8fff9; font-size: 14px; font-weight: 600; color: #1b4332;
+    cursor: pointer; transition: all 0.15s; font-family: inherit;
+    display: flex; align-items: center; gap: 8px; text-align: left;
+    box-shadow: 0 3px 0 #d8f3dc;
+  }
+  .answer-btn img, .answer-btn .emoji-fallback { width: 36px; height: 36px; object-fit: contain; flex-shrink: 0; font-size: 28px; display: flex; align-items: center; justify-content: center; }
+  .answer-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #d8f3dc; }
+  .answer-btn.correct { background: #95d5b2; border-color: #2d6a4f; color: #081c15; box-shadow: 0 3px 0 #2d6a4f; }
+  .answer-btn.wrong { background: #ffb3b3; border-color: #c1121f; color: #590d22; box-shadow: 0 3px 0 #c1121f; }
+  .answer-btn:disabled { cursor: default; opacity: 0.85; }
+
+  .feedback { margin-top: 8px; font-size: 14px; font-weight: 700; min-height: 20px; color: #2d6a4f; }
+  .next-btn {
+    margin-top: 10px; background: #52b788; color: #fff; border: none;
+    border-radius: 50px; padding: 10px 28px; font-size: 16px; font-weight: 800;
+    cursor: pointer; box-shadow: 0 5px 0 #2d6a4f; transition: all 0.1s;
+    font-family: inherit; display: none;
+  }
+  .next-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #2d6a4f; }
+  .next-btn.show { display: block; animation: fadeIn 0.25s ease; }
+
+  .mode-select { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 6px; }
+  .mode-btn {
+    background: #fff9e6; border: 3px solid #ffd166; border-radius: 18px;
+    padding: 10px 14px; font-family: inherit; font-weight: 800; font-size: 14px;
+    color: #2d6a4f; cursor: pointer; box-shadow: 0 4px 0 #e0b94a;
+    transition: all 0.1s; display: flex; align-items: center; gap: 10px; text-align: left;
+  }
+  .mode-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #e0b94a; }
+  .mode-btn img, .mode-btn .emoji-fallback { width: 42px; height: 42px; object-fit: contain; flex-shrink: 0; font-size: 32px; display: flex; align-items: center; justify-content: center; }
+
+  .scroll-list { max-height: 400px; overflow-y: auto; width: 100%; padding-right: 4px; }
+  .scroll-list::-webkit-scrollbar { width: 6px; }
+  .scroll-list::-webkit-scrollbar-thumb { background: #b7e4c7; border-radius: 3px; }
+
+  .memory-grid { display: grid; gap: 8px; width: 100%; margin-top: 8px; }
+  .memory-card {
+    aspect-ratio: 1; border-radius: 14px;
+    background: linear-gradient(135deg, #52b788, #2d6a4f);
+    border: 3px solid #fff; box-shadow: 0 3px 0 #1b4332;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.2s; padding: 6px;
+  }
+  .memory-card img, .memory-card .emoji-fallback { width: 100%; height: 100%; object-fit: contain; font-size: 32px; display: flex; align-items: center; justify-content: center; }
+  .memory-card.flipped { background: #fff9e6; }
+  .memory-card.matched { background: #95d5b2; border-color: #2d6a4f; cursor: default; }
+
+  .puzzle-preview { width: 100px; height: 100px; object-fit: contain; margin-bottom: 6px; background: #fff9e6; border-radius: 16px; padding: 8px; border: 3px dashed #ffd166; }
+  .puzzle-grid {
+    display: grid; gap: 4px; width: 100%; max-width: 280px;
+    aspect-ratio: 1; background: #e9f5db; padding: 4px;
+    border-radius: 16px; border: 3px solid #b7e4c7; margin-bottom: 10px;
+  }
+  .puzzle-cell {
+    background: #fff; border-radius: 8px; display: flex; align-items: center;
+    justify-content: center; cursor: pointer; border: 2px solid transparent;
+    transition: all 0.15s; user-select: none; padding: 4px;
+  }
+  .puzzle-cell img, .puzzle-cell .emoji-fallback { width: 100%; height: 100%; object-fit: contain; font-size: 30px; display: flex; align-items: center; justify-content: center; }
+  .puzzle-cell.selected { border-color: #ffb703; background: #fff9e6; transform: scale(1.05); }
+  .puzzle-cell.empty { background: #f1faee; cursor: default; }
+
+  .sorting-pool {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    margin-bottom: 10px; min-height: 70px; padding: 8px; background: #f1faee;
+    border-radius: 16px; border: 2px dashed #b7e4c7; width: 100%;
+  }
+  .sorting-item {
+    background: #fff9e6; border: 3px solid #ffd166; border-radius: 14px;
+    padding: 4px; cursor: pointer; box-shadow: 0 3px 0 #e0b94a;
+    transition: all 0.15s; display: flex; align-items: center;
+  }
+  .sorting-item img, .sorting-item .emoji-fallback { width: 42px; height: 42px; object-fit: contain; font-size: 32px; display: flex; align-items: center; justify-content: center; }
+  .sorting-item:active { transform: translateY(2px); box-shadow: 0 1px 0 #e0b94a; }
+  .sorting-item.selected { background: #ffd166; border-color: #e0b94a; transform: scale(1.08); }
+
+  .sorting-zones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .sorting-zone {
+    background: #f8fff9; border: 3px solid #b7e4c7; border-radius: 16px;
+    padding: 6px; min-height: 100px; display: flex; flex-direction: column;
+    align-items: center; cursor: pointer; transition: all 0.15s;
+  }
+  .sorting-zone:hover, .sorting-zone.active { background: #e9f5db; border-color: #52b788; }
+  .sorting-zone .zone-title { margin-bottom: 4px; }
+  .sorting-zone .zone-title img, .sorting-zone .zone-title .emoji-fallback { width: 36px; height: 36px; object-fit: contain; font-size: 28px; display: flex; align-items: center; justify-content: center; }
+  .sorting-zone .zone-items { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
+  .sorting-zone .zone-item { padding: 2px; }
+  .sorting-zone .zone-item img, .sorting-zone .zone-item .emoji-fallback { width: 30px; height: 30px; object-fit: contain; font-size: 24px; display: flex; align-items: center; justify-content: center; }
+  .sorting-zone .zone-item.wrong img { filter: drop-shadow(0 0 4px red); }
+
+  .story-img { width: 100px; height: 100px; object-fit: contain; margin: 0 auto 8px; display: block; }
+  .story-text {
+    font-size: 15px; color: #1b4332; line-height: 1.5;
+    background: #f1faee; padding: 12px 14px; border-radius: 16px;
+    border: 2px solid #b7e4c7; margin-bottom: 12px;
+  }
+  .story-choice {
+    width: 100%; padding: 12px 14px; border-radius: 16px; border: 3px solid #b7e4c7;
+    background: #fff9e6; font-size: 15px; font-weight: 700; color: #1b4332;
+    cursor: pointer; transition: all 0.15s; font-family: inherit;
+    box-shadow: 0 3px 0 #e0b94a; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px; text-align: left;
+  }
+  .story-choice img, .story-choice .emoji-fallback { width: 32px; height: 32px; object-fit: contain; font-size: 26px; display: flex; align-items: center; justify-content: center; }
+  .story-choice:active { transform: translateY(2px); box-shadow: 0 1px 0 #e0b94a; }
+
+  .clue-img { width: 110px; height: 110px; object-fit: contain; margin: 0 auto 8px; display: block; }
+  .clue-text { font-size: 15px; color: #2d6a4f; font-weight: 700; margin-bottom: 12px; line-height: 1.4; }
+  .clue-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .clue-option {
+    padding: 8px; border-radius: 16px; border: 3px solid #b7e4c7; background: #f8fff9;
+    cursor: pointer; transition: all 0.15s; font-family: inherit;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    box-shadow: 0 3px 0 #d8f3dc; font-size: 13px; font-weight: 700; color: #1b4332;
+  }
+  .clue-option img, .clue-option .emoji-fallback { width: 50px; height: 50px; object-fit: contain; font-size: 40px; display: flex; align-items: center; justify-content: center; }
+  .clue-option:active { transform: translateY(2px); box-shadow: 0 1px 0 #d8f3dc; }
+  .clue-option.correct { background: #95d5b2; border-color: #2d6a4f; box-shadow: 0 3px 0 #2d6a4f; }
+  .clue-option.wrong { background: #ffb3b3; border-color: #c1121f; box-shadow: 0 3px 0 #c1121f; }
+  .clue-option:disabled { cursor: default; }
+
+  .seq-display {
+    width: 100%; min-height: 100px; display: flex; align-items: center;
+    justify-content: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+    padding: 10px; background: #f1faee; border-radius: 16px;
+  }
+  .seq-display img, .seq-display .emoji-fallback { width: 60px; height: 60px; object-fit: contain; font-size: 48px; display: flex; align-items: center; justify-content: center; }
+  .seq-status { font-size: 15px; font-weight: 700; color: #2d6a4f; margin-bottom: 8px; }
+  .seq-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%; max-width: 280px; margin-bottom: 10px; }
+  .seq-btn {
+    aspect-ratio: 1; border-radius: 16px; border: 3px solid #ffd166;
+    background: #fff9e6; cursor: pointer; box-shadow: 0 4px 0 #e0b94a;
+    transition: all 0.15s; padding: 8px; display: flex; align-items: center; justify-content: center;
+  }
+  .seq-btn img, .seq-btn .emoji-fallback { width: 60%; height: 60%; object-fit: contain; font-size: 48px; display: flex; align-items: center; justify-content: center; }
+  .seq-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #e0b94a; }
+
+  .color-palette { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 10px; max-width: 320px; }
+  .color-swatch {
+    width: 32px; height: 32px; border-radius: 50%; border: 3px solid #fff;
+    box-shadow: 0 2px 0 #bbb; cursor: pointer; transition: all 0.15s;
+  }
+  .color-swatch.active { transform: scale(1.15); box-shadow: 0 0 0 3px #ffb703, 0 2px 0 #bbb; }
+  .coloring-svg { width: 100%; max-width: 280px; background: #fff; border-radius: 16px; border: 3px solid #b7e4c7; padding: 6px; }
+  .coloring-svg svg { width: 100%; height: auto; display: block; }
+  .coloring-svg svg path, .coloring-svg svg circle, .coloring-svg svg ellipse, .coloring-svg svg polygon, .coloring-svg svg rect {
+    cursor: pointer; transition: fill 0.2s; stroke: #2d6a4f; stroke-width: 3;
+  }
+
+  .final-emoji { font-size: 64px; margin-bottom: 6px; }
+  .final-title { font-size: 22px; color: #2d6a4f; font-weight: 800; margin-bottom: 6px; }
+  .final-score { font-size: 40px; font-weight: 900; color: #ffb703; text-shadow: 2px 2px 0 #e09f00; margin-bottom: 8px; }
+  .final-message { font-size: 15px; color: #40916c; margin-bottom: 16px; line-height: 1.4; padding: 0 8px; }
+
+  .start-btn { background: #ffb703; color: #3d2c00; padding: 13px 36px; font-size: 19px; box-shadow: 0 6px 0 #e09f00, 0 8px 16px rgba(0,0,0,0.15); }
+  .start-btn:active { box-shadow: 0 2px 0 #e09f00; }
+
+  @media (max-width: 360px) {
+    .game-container { padding: 14px 10px 18px; min-height: 540px; }
+    h1 { font-size: 20px; }
+    .question-text { font-size: 14px; }
+    .answer-btn { font-size: 13px; padding: 8px 10px; }
+    .answer-btn img, .answer-btn .emoji-fallback { width: 28px; height: 28px; font-size: 22px; }
+    .menu-btn { font-size: 10px; padding: 10px 4px; }
+    .menu-btn img, .menu-btn .emoji-fallback { width: 36px; height: 36px; font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game-container">
+  <div id="screen-menu" class="screen active">
+    <div class="title-emoji">🌳📖🐾</div>
+    <h1>Лесная азбука</h1>
+    <p class="subtitle">Игровой центр по произведениям детских писателей</p>
+    <div class="menu-grid">
+      <button class="menu-btn" onclick="openQuizMenu()"><img src="owl.png" alt="" onerror="this.outerHTML='<span class=\\'emoji-fallback\\'>🦉</span>'">Викторина</button>
+      <button class="menu-btn" onclick="openMemoryMenu()"><img src="fox.png" alt="" onerror="this.outerHTML='<span class=\\'emoji-fallback\\'>🦊</span>'">Найди пару</button>
+      <button class="menu-btn" onclick="openPuzzleMenu()"><img src="hedgehog.png" alt="" onerror="this.outerHTML='<span class=\\'emoji-fallback\\'>🦔</span>'">Собери пазл</button>
+      <button class="menu-btn" onclick="openSortingMenu()"><img src="yard.png" alt="" onerror="this.outerHTML='<span class=\\'emoji-fallback\\'>🏡</span>'">Кто где живёт</button>
+      <button class="menu-btn" onclick="openStoryMenu()"><img src="bird.png" alt="" onerror="this.outerHTML='<span class=\\'emoji-fallback\\'>🐦</span>'">Пазл-история</button>
+      <button class="menu-btn" onclick="openClueMenu()"><img src="mouse.png" alt="" onerror="this.outerHTML='<span class=\\'emoji-fallback\\'>🐭</span>'">Угадай по следу</button>
+      <button class="menu-btn" onclick="openSequenceMenu()"><img src="ant.png" alt="" onerror="this.outerHTML='<span class=\\'emoji-fallback\\'>🐜</span>'">Мемори-цепочка</button>
+      <button class="menu-btn" onclick="openColoringMenu()"><img src="bear.png" alt="" onerror="this.outerHTML='<span class=\\'emoji-fallback\\'>🐻</span>'">Раскрась героя</button>
+    </div>
+  </div>
+
+  <div id="game-area" class="screen" style="display:none; width:100%;"></div>
+</div>
+
+<script>
+// ================== КАРТИНКИ (в корне, без папки) + ЭМОДЗИ-ЗАГЛУШКИ ==================
+const IMG_DATA = {
+  bianki: { file: "bianki.png", emoji: "🦉" },
+  prishvin: { file: "prishvin.png", emoji: "🌿" },
+  charushin: { file: "charushin.png", emoji: "🐾" },
+  fox: { file: "fox.png", emoji: "🦊" },
+  hedgehog: { file: "hedgehog.png", emoji: "🦔" },
+  mouse: { file: "mouse.png", emoji: "🐭" },
+  puppy: { file: "puppy.png", emoji: "🐶" },
+  bear: { file: "bear.png", emoji: "🐻" },
+  bird: { file: "bird.png", emoji: "🐦" },
+  owl: { file: "owl.png", emoji: "🦉" },
+  ant: { file: "ant.png", emoji: "🐜" },
+  crane: { file: "crane.png", emoji: "🦢" },
+  duck: { file: "duck.png", emoji: "🦆" },
+  bread: { file: "bread.png", emoji: "🍞" },
+  dandelion: { file: "dandelion.png", emoji: "🌻" },
+  woodpecker: { file: "woodpecker.png", emoji: "🌳" },
+  cat: { file: "cat.png", emoji: "🐱" },
+  chicken: { file: "chicken.png", emoji: "🐔" },
+  cow: { file: "cow.png", emoji: "🐄" },
+  ram: { file: "ram.png", emoji: "🐏" },
+  wolf: { file: "wolf.png", emoji: "🐺" },
+  sparrow: { file: "sparrow.png", emoji: "🐦" },
+  crow: { file: "crow.png", emoji: "🐦" },
+  tit: { file: "tit.png", emoji: "🐦" },
+  magpie: { file: "magpie.png", emoji: "🐦" },
+  snow: { file: "snow.png", emoji: "❄️" },
+  flower: { file: "flower.png", emoji: "🌻" },
+  tree: { file: "tree.png", emoji: "🌳" },
+  house: { file: "house.png", emoji: "🏠" },
+  yard: { file: "yard.png", emoji: "🏡" },
+  sea: { file: "sea.png", emoji: "🌊" },
+  nest: { file: "nest.png", emoji: "🪹" }
+};
+
+const IMG = {};
+Object.keys(IMG_DATA).forEach(k => IMG[k] = IMG_DATA[k].file);
+
+// Рендер картинки с fallback на эмодзи
+function imgHtml(key, size) {
+  const d = IMG_DATA[key];
+  if (!d) return '';
+  const s = size ? `width:${size}px;height:${size}px;` : '';
+  return `<img src="${d.file}" alt="" style="${s}" onerror="this.outerHTML='<span class=\\'emoji-fallback\\' style=\\'${s}\\'>${d.emoji}</span>'">`;
+}
+
+// Автозамена всех <img data-img="key"> на реальные картинки с fallback
+function processImages(html) {
+  return html.replace(/<img data-img="(\w+)"[^>]*>/g, (m, key) => imgHtml(key));
+}
+
+// ================== ДАННЫЕ ПРОИЗВЕДЕНИЙ ==================
+const works = [
+  { title: "Лис и Мышонок", author: "В. Бианки", imgKey: "fox" },
+  { title: "Лесной Колобок — Колючий Бок", author: "В. Бианки", imgKey: "hedgehog" },
+  { title: "Первая охота", author: "В. Бианки", imgKey: "puppy" },
+  { title: "Купание медвежат", author: "В. Бианки", imgKey: "bear" },
+  { title: "Подкидыш", author: "В. Бианки", imgKey: "bird" },
+  { title: "Хвосты", author: "В. Бианки", imgKey: "fox" },
+  { title: "Чей нос лучше?", author: "В. Бианки", imgKey: "bird" },
+  { title: "Как Мышонок попал в мореплаватели", author: "В. Бианки", imgKey: "mouse" },
+  { title: "Синичкин календарь", author: "В. Бианки", imgKey: "tit" },
+  { title: "Сова", author: "В. Бианки", imgKey: "owl" },
+  { title: "Как Муравьишка домой спешил", author: "В. Бианки", imgKey: "ant" },
+  { title: "Снежная книга", author: "В. Бианки", imgKey: "snow" },
+  { title: "Снегирушка-милушка", author: "В. Бианки", imgKey: "bird" },
+  { title: "Журка", author: "М. Пришвин", imgKey: "crane" },
+  { title: "Ребята и утята", author: "М. Пришвин", imgKey: "duck" },
+  { title: "Лисичкин хлеб", author: "М. Пришвин", imgKey: "bread" },
+  { title: "Гаечки", author: "М. Пришвин", imgKey: "bird" },
+  { title: "Золотой луг", author: "М. Пришвин", imgKey: "dandelion" },
+  { title: "Лесной доктор", author: "М. Пришвин", imgKey: "woodpecker" },
+  { title: "Этажи леса", author: "М. Пришвин", imgKey: "tree" },
+  { title: "Как поссорились кошка с собакой", author: "М. Пришвин", imgKey: "cat" },
+  { title: "Кто как живёт", author: "Е. Чарушин", imgKey: "house" },
+  { title: "Курочка", author: "Е. Чарушин", imgKey: "chicken" },
+  { title: "На нашем дворе", author: "Е. Чарушин", imgKey: "yard" },
+  { title: "Теремок", author: "Е. Чарушин", imgKey: "house" },
+  { title: "Почему Тюпу прозвали Тюпой", author: "Е. Чарушин", imgKey: "puppy" },
+  { title: "Почему Тюпа не ловит птиц", author: "Е. Чарушин", imgKey: "puppy" },
+  { title: "Лисята", author: "Е. Чарушин", imgKey: "fox" },
+  { title: "Воробей", author: "Е. Чарушин", imgKey: "sparrow" },
+  { title: "Сказка, которую Никита сам рассказал", author: "Е. Чарушин", imgKey: "bird" },
+  { title: "Томка", author: "Е. Чарушин", imgKey: "puppy" },
+  { title: "Как Томка научился плавать", author: "Е. Чарушин", imgKey: "puppy" },
+  { title: "Томка испугался", author: "Е. Чарушин", imgKey: "puppy" },
+  { title: "Томкины сны", author: "Е. Чарушин", imgKey: "puppy" },
+  { title: "Как Томка не показался глупым", author: "Е. Чарушин", imgKey: "puppy" },
+  { title: "Волчишко", author: "Е. Чарушин", imgKey: "wolf" },
+  { title: "Корова", author: "Е. Чарушин", imgKey: "cow" },
+  { title: "Баран", author: "Е. Чарушин", imgKey: "ram" },
+  { title: "Как мальчик Женя научился говорить букву «р»", author: "Е. Чарушин", imgKey: "bird" },
+  { title: "Хитрая мама", author: "Е. Чарушин", imgKey: "chicken" },
+  { title: "Страшный рассказ", author: "Е. Чарушин", imgKey: "hedgehog" },
+  { title: "Птичье озеро", author: "Е. Чарушин", imgKey: "duck" },
+  { title: "Медвежонок", author: "Е. Чарушин", imgKey: "bear" }
+];
+
+// ================== ОБЩИЕ ФУНКЦИИ ==================
+const gameArea = document.getElementById('game-area');
+const menuScreen = document.getElementById('screen-menu');
+
+function showMenu() {
+  gameArea.style.display = 'none';
+  gameArea.classList.remove('active');
+  menuScreen.style.display = 'flex';
+  menuScreen.classList.add('active');
+}
+
+function showGame(html) {
+  menuScreen.style.display = 'none';
+  menuScreen.classList.remove('active');
+  gameArea.style.display = 'flex';
+  gameArea.classList.add('active');
+  gameArea.innerHTML = processImages(html);
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ================== 1. ВИКТОРИНА ==================
+const quizByWork = {
+  "Лис и Мышонок": [
+    { q: "Кто главные герои?", imgKey: "fox", answers: [{t:"Лис и Мышонок", k:"fox"}, {t:"Кот и Мышонок", k:"cat"}, {t:"Волк и Заяц", k:"wolf"}, {t:"Собака и Кошка", k:"puppy"}], correct: "Лис и Мышонок" },
+    { q: "Где Мышонок спасался от Лиса?", imgKey: "mouse", answers: [{t:"В норке", k:"mouse"}, {t:"На дереве", k:"tree"}, {t:"В дупле", k:"owl"}, {t:"В реке", k:"sea"}], correct: "В норке" },
+    { q: "Кто написал сказку?", imgKey: "bianki", answers: [{t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Е. Чарушин", k:"charushin"}, {t:"Б. Житков", k:"bianki"}], correct: "В. Бианки" },
+    { q: "Чему учит сказка?", imgKey: "fox", answers: [{t:"Маленький может победить хитростью", k:"mouse"}, {t:"Надо бояться всех", k:"fox"}, {t:"Друзей не бывает", k:"wolf"}, {t:"Надо быть большим", k:"bear"}], correct: "Маленький может победить хитростью" },
+    { q: "Какой Мышонок в сказке?", imgKey: "mouse", answers: [{t:"Смекалистый и смелый", k:"mouse"}, {t:"Глупый и ленивый", k:"bear"}, {t:"Злой и сердитый", k:"wolf"}, {t:"Грустный и слабый", k:"chicken"}], correct: "Смекалистый и смелый" }
+  ],
+  "Лесной Колобок — Колючий Бок": [
+    { q: "Кто главный герой?", imgKey: "hedgehog", answers: [{t:"Ёжик", k:"hedgehog"}, {t:"Заяц", k:"puppy"}, {t:"Медведь", k:"bear"}, {t:"Лиса", k:"fox"}], correct: "Ёжик" },
+    { q: "От кого убегал Колючий Бок?", imgKey: "hedgehog", answers: [{t:"От Лисы, Волка и Медведя", k:"fox"}, {t:"От охотника", k:"puppy"}, {t:"От дождя", k:"snow"}, {t:"От ветра", k:"tree"}], correct: "От Лисы, Волка и Медведя" },
+    { q: "Почему звери не могли его съесть?", imgKey: "hedgehog", answers: [{t:"Он был колючий", k:"hedgehog"}, {t:"Он был быстрый", k:"fox"}, {t:"Он был волшебный", k:"owl"}, {t:"Он был большой", k:"bear"}], correct: "Он был колючий" },
+    { q: "Кто написал сказку?", imgKey: "bianki", answers: [{t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Е. Чарушин", k:"charushin"}, {t:"Б. Житков", k:"bianki"}], correct: "В. Бианки" },
+    { q: "Куда убежал Колючий Бок?", imgKey: "hedgehog", answers: [{t:"В лес", k:"tree"}, {t:"В море", k:"sea"}, {t:"Во двор", k:"yard"}, {t:"В гнездо", k:"nest"}], correct: "В лес" }
+  ],
+  "Первая охота": [
+    { q: "Кто отправился на первую охоту?", imgKey: "puppy", answers: [{t:"Щенок", k:"puppy"}, {t:"Котёнок", k:"cat"}, {t:"Медвежонок", k:"bear"}, {t:"Лисёнок", k:"fox"}], correct: "Щенок" },
+    { q: "Кого встретил щенок?", imgKey: "puppy", answers: [{t:"Разных птиц и зверей", k:"bird"}, {t:"Только людей", k:"house"}, {t:"Только рыб", k:"sea"}, {t:"Никого", k:"tree"}], correct: "Разных птиц и зверей" },
+    { q: "Чему научился щенок?", imgKey: "puppy", answers: [{t:"Охотиться не так-то просто", k:"puppy"}, {t:"Громко лаять", k:"wolf"}, {t:"Все боятся щенят", k:"fox"}, {t:"Надо спать", k:"bear"}], correct: "Охотиться не так-то просто" },
+    { q: "Кто написал рассказ?", imgKey: "bianki", answers: [{t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Е. Чарушин", k:"charushin"}, {t:"Б. Житков", k:"bianki"}], correct: "В. Бианки" },
+    { q: "Где происходила охота?", imgKey: "tree", answers: [{t:"В лесу", k:"tree"}, {t:"В море", k:"sea"}, {t:"Во дворе", k:"yard"}, {t:"В доме", k:"house"}], correct: "В лесу" }
+  ],
+  "Купание медвежат": [
+    { q: "Кто купал медвежат?", imgKey: "bear", answers: [{t:"Медведица", k:"bear"}, {t:"Охотник", k:"puppy"}, {t:"Мальчик", k:"chicken"}, {t:"Бобр", k:"mouse"}], correct: "Медведица" },
+    { q: "Что делали медвежата?", imgKey: "bear", answers: [{t:"Плескались и играли", k:"bear"}, {t:"Спали", k:"owl"}, {t:"Ловили рыбу", k:"sea"}, {t:"Прятались", k:"tree"}], correct: "Плескались и играли" },
+    { q: "Какое настроение у рассказа?", imgKey: "bear", answers: [{t:"Весёлое, игривое", k:"bear"}, {t:"Страшное", k:"wolf"}, {t:"Грустное", k:"crow"}, {t:"Спокойное", k:"owl"}], correct: "Весёлое, игривое" },
+    { q: "Кто написал рассказ?", imgKey: "bianki", answers: [{t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Е. Чарушин", k:"charushin"}, {t:"Б. Житков", k:"bianki"}], correct: "В. Бианки" },
+    { q: "Где купались медвежата?", imgKey: "sea", answers: [{t:"У лесной речки", k:"sea"}, {t:"В море", k:"sea"}, {t:"В бассейне", k:"house"}, {t:"В луже", k:"yard"}], correct: "У лесной речки" }
+  ],
+  "Подкидыш": [
+    { q: "Кого подкинули в гнездо?", imgKey: "bird", answers: [{t:"Яйцо другой птицы", k:"bird"}, {t:"Птенца", k:"chicken"}, {t:"Мышонка", k:"mouse"}, {t:"Котёнка", k:"cat"}], correct: "Яйцо другой птицы" },
+    { q: "Кто высиживал подкидыша?", imgKey: "nest", answers: [{t:"Птица-хозяйка гнезда", k:"bird"}, {t:"Человек", k:"house"}, {t:"Кошка", k:"cat"}, {t:"Ёж", k:"hedgehog"}], correct: "Птица-хозяйка гнезда" },
+    { q: "Чему учит рассказ?", imgKey: "nest", answers: [{t:"Заботиться о чужих птенцах", k:"bird"}, {t:"Не летать", k:"owl"}, {t:"Бояться гнёзд", k:"tree"}, {t:"Не есть червяков", k:"sparrow"}], correct: "Заботиться о чужих птенцах" },
+    { q: "Кто написал рассказ?", imgKey: "bianki", answers: [{t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Е. Чарушин", k:"charushin"}, {t:"Б. Житков", k:"bianki"}], correct: "В. Бианки" },
+    { q: "Где находилось гнездо?", imgKey: "nest", answers: [{t:"На дереве", k:"tree"}, {t:"На земле", k:"yard"}, {t:"В море", k:"sea"}, {t:"В доме", k:"house"}], correct: "На дереве" }
+  ],
+  "Хвосты": [
+    { q: "Зачем животным хвосты?", imgKey: "fox", answers: [{t:"Для разных дел", k:"fox"}, {t:"Только для красоты", k:"owl"}, {t:"Чтобы спать", k:"bear"}, {t:"Чтобы пугать", k:"wolf"}], correct: "Для разных дел" },
+    { q: "Какой хвост у Лисы?", imgKey: "fox", answers: [{t:"Пушистый, заметает следы", k:"fox"}, {t:"Короткий", k:"mouse"}, {t:"Лысый", k:"cat"}, {t:"Как у рыбы", k:"sea"}], correct: "Пушистый, заметает следы" },
+    { q: "Кто цепляется хвостом?", imgKey: "mouse", answers: [{t:"Обезьяна", k:"mouse"}, {t:"Заяц", k:"puppy"}, {t:"Ёж", k:"hedgehog"}, {t:"Крот", k:"ant"}], correct: "Обезьяна" },
+    { q: "Кто написал рассказ?", imgKey: "bianki", answers: [{t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Е. Чарушин", k:"charushin"}, {t:"Б. Житков", k:"bianki"}], correct: "В. Бианки" },
+    { q: "Кому хвост нужен для полёта?", imgKey: "bird", answers: [{t:"Птице", k:"bird"}, {t:"Лисе", k:"fox"}, {t:"Медведю", k:"bear"}, {t:"Мышонку", k:"mouse"}], correct: "Птице" }
+  ],
+  "Чей нос лучше?": [
+    { q: "Кто спорил, чей нос лучше?", imgKey: "bird", answers: [{t:"Птицы", k:"bird"}, {t:"Звери", k:"bear"}, {t:"Рыбы", k:"sea"}, {t:"Насекомые", k:"ant"}], correct: "Птицы" },
+    { q: "Зачем дятлу его нос?", imgKey: "woodpecker", answers: [{t:"Долбить кору и добывать насекомых", k:"woodpecker"}, {t:"Чтобы нюхать цветы", k:"flower"}, {t:"Чтобы петь", k:"bird"}, {t:"Чтобы плавать", k:"sea"}], correct: "Долбить кору и добывать насекомых" },
+    { q: "Какой вывод из сказки?", imgKey: "bird", answers: [{t:"Каждый нос хорош по-своему", k:"bird"}, {t:"Лучше всех нос у дятла", k:"woodpecker"}, {t:"Носы никому не нужны", k:"mouse"}, {t:"Нос важен только для красоты", k:"flower"}], correct: "Каждый нос хорош по-своему" },
+    { q: "Кто написал сказку?", imgKey: "bianki", answers: [{t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Е. Чарушин", k:"charushin"}, {t:"Б. Житков", k:"bianki"}], correct: "В. Бианки" },
+    { q: "Кто из птиц ловит рыбу носом?", imgKey: "duck", answers: [{t:"Цапля и пеликан", k:"duck"}, {t:"Воробей", k:"sparrow"}, {t:"Синица", k:"tit"}, {t:"Снегирь", k:"bird"}], correct: "Цапля и пеликан" }
+  ],
+  "Как Мышонок попал в мореплаватели": [
+    { q: "Как Мышонок оказался в море?", imgKey: "mouse", answers: [{t:"Его унесло на кораблике", k:"mouse"}, {t:"Он сам поплыл", k:"sea"}, {t:"Его бросили", k:"fox"}, {t:"Он летал", k:"bird"}], correct: "Его унесло на кораблике" },
+    { q: "Кого встретил Мышонок?", imgKey: "sea", answers: [{t:"Морских животных и птиц", k:"sea"}, {t:"Только людей", k:"house"}, {t:"Только рыб", k:"sea"}, {t:"Никого", k:"tree"}], correct: "Морских животных и птиц" },
+    { q: "Чем закончилось путешествие?", imgKey: "mouse", answers: [{t:"Мышонок вернулся домой", k:"mouse"}, {t:"Остался в море навсегда", k:"sea"}, {t:"Утонул", k:"sea"}, {t:"Стал капитаном", k:"house"}], correct: "Мышонок вернулся домой" },
+    { q: "Кто написал рассказ?", imgKey: "bianki", answers: [{t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Е. Чарушин", k:"charushin"}, {t:"Б. Житков", k:"bianki"}], correct: "В. Бианки" },
+    { q: "На чём плыл Мышонок?", imgKey: "sea", answers: [{t:"На кораблике", k:"sea"}, {t:"На плоту", k:"tree"}, {t:"На листе", k:"flower"}, {t:"На облаке", k:"snow"}], correct: "На кораблике" }
+  ],
+  "Синичкин календарь": [
+    { q: "Кто главная героиня?", imgKey: "tit", answers: [{t:"Синичка Зинька", k:"tit"}, {t:"Воробей", k:"sparrow"}, {t:"Сорока", k:"magpie"}, {t:"Дятел", k:"woodpecker"}], correct: "Синичка Зинька" },
+    { q: "Что делала Синичка весь год?", imgKey: "tit", answers: [{t:"Наблюдала за природой по месяцам", k:"tit"}, {t:"Спала", k:"bear"}, {t:"Летала в тёплые края", k:"duck"}, {t:"Строила дом", k:"nest"}], correct: "Наблюдала за природой по месяцам" },
+    { q: "Чему учит рассказ?", imgKey: "tit", answers: [{t:"Любить и замечать природу", k:"tit"}, {t:"Не летать зимой", k:"owl"}, {t:"Бояться леса", k:"tree"}, {t:"Спать круглый год", k:"bear"}], correct: "Любить и замечать природу" },
+    { q: "Кто написал рассказ?", imgKey: "bianki", answers: [{t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Е. Чарушин", k:"charushin"}, {t:"Б. Житков", k:"bianki"}], correct: "В. Бианки" },
+    { q: "Сколько месяцев в календаре?", imgKey: "tit", answers: [{t:"12", k:"snow"}, {t:"6", k:"flower"}, {t:"3", k:"tree"}, {t:"24", k:"owl"}], correct: "12" }
+  ],
+  "Сова": [
+    { q: "Кто главный герой?", imgKey: "owl", answers: [{t:"Старик и Сова", k:"owl"}, {t:"Лиса и Заяц", k:"fox"}, {t:"Мышонок и Кот", k:"mouse"}, {t:"Волк и Медведь", k:"wolf"}], correct: "Старик и Сова" },
+    { q: "Почему старик обидел Сову?", imgKey: "owl", answers: [{t:"Он её прогнал и не хотел слушать", k:"owl"}, {t:"Он её накормил", k:"bread"}, {t:"Он её похвалил", k:"flower"}, {t:"Он её спрятал", k:"house"}], correct: "Он её прогнал и не хотел слушать" },
+    { q: "Что случилось без Совы?", imgKey: "mouse", answers: [{t:"Мыши развелись и всё погрызли", k:"mouse"}, {t:"Стало ещё лучше", k:"flower"}, {t:"Прилетели другие птицы", k:"bird"}, {t:"Ничего не изменилось", k:"tree"}], correct: "Мыши развелись и всё погрызли" },
+    { q: "Кто написал сказку?", imgKey: "bianki", answers: [{t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Е. Чарушин", k:"charushin"}, {t:"Б. Житков", k:"bianki"}], correct: "В. Бианки" },
+    { q: "Чему учит сказка?", imgKey: "owl", answers: [{t:"В природе всё взаимосвязано", k:"owl"}, {t:"Надо бояться сов", k:"crow"}, {t:"Не надо слушать старших", k:"bear"}, {t:"Совы не нужны", k:"mouse"}], correct: "В природе всё взаимосвязано" }
+  ],
+  "Как Муравьишка домой спешил": [
+    { q: "Почему Муравьишка спешил домой?", imgKey: "ant", answers: [{t:"Солнце садилось, муравейник закрывался", k:"ant"}, {t:"Он проголодался", k:"bread"}, {t:"Его позвали друзья", k:"bird"}, {t:"Он испугался", k:"wolf"}], correct: "Солнце садилось, муравейник закрывался" },
+    { q: "Кто помогал Муравьишке?", imgKey: "ant", answers: [{t:"Разные насекомые и животные", k:"ant"}, {t:"Только ветер", k:"tree"}, {t:"Только люди", k:"house"}, {t:"Никто", k:"hedgehog"}], correct: "Разные насекомые и животные" },
+    { q: "На чём Муравьишка ехал последним?", imgKey: "ant", answers: [{t:"На жуке", k:"ant"}, {t:"На листе", k:"flower"}, {t:"На птице", k:"bird"}, {t:"На собаке", k:"puppy"}], correct: "На жуке" },
+    { q: "Кто написал сказку?", imgKey: "bianki", answers: [{t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Е. Чарушин", k:"charushin"}, {t:"Б. Житков", k:"bianki"}], correct: "В. Бианки" },
+    { q: "Куда спешил Муравьишка?", imgKey: "ant", answers: [{t:"В муравейник", k:"ant"}, {t:"В лес", k:"tree"}, {t:"На море", k:"sea"}, {t:"Во двор", k:"yard"}], correct: "В муравейник" }
+  ],
+  "Снежная книга": [
+    { q: "Кто читал снежную книгу?", imgKey: "snow", answers: [{t:"Охотник", k:"snow"}, {t:"Школьник", k:"house"}, {t:"Медведь", k:"bear"}, {t:"Ворона", k:"crow"}], correct: "Охотник" },
+    { q: "Что можно узнать по следам на снегу?", imgKey: "snow", answers: [{t:"Кто пробежал и что делал", k:"snow"}, {t:"Только погоду", k:"flower"}, {t:"Ничего", k:"owl"}, {t:"Только цвет снега", k:"tree"}], correct: "Кто пробежал и что делал" },
+    { q: "Чему учит рассказ?", imgKey: "snow", answers: [{t:"Внимательно читать природу", k:"snow"}, {t:"Не ходить по снегу", k:"bear"}, {t:"Бояться зверей", k:"wolf"}, {t:"Спать зимой", k:"owl"}], correct: "Внимательно читать природу" },
+    { q: "Кто написал рассказ?", imgKey: "bianki", answers: [{t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Е. Чарушин", k:"charushin"}, {t:"Б. Житков", k:"bianki"}], correct: "В. Бианки" },
+    { q: "Какое время года в рассказе?", imgKey: "snow", answers: [{t:"Зима", k:"snow"}, {t:"Лето", k:"flower"}, {t:"Осень", k:"tree"}, {t:"Весна", k:"bird"}], correct: "Зима" }
+  ],
+  "Снегирушка-милушка": [
+    { q: "Кто главный герой?", imgKey: "bird", answers: [{t:"Снегирь", k:"bird"}, {t:"Синица", k:"tit"}, {t:"Воробей", k:"sparrow"}, {t:"Дятел", k:"woodpecker"}], correct: "Снегирь" },
+    { q: "Каким был Снегирушка?", imgKey: "bird", answers: [{t:"Красивым и смелым", k:"bird"}, {t:"Серым и трусливым", k:"sparrow"}, {t:"Большим и злым", k:"crow"}, {t:"Ленивым", k:"bear"}], correct: "Красивым и смелым" },
+    { q: "Чему учит рассказ?", imgKey: "bird", answers: [{t:"Видеть красоту зимней природы", k:"snow"}, {t:"Не летать зимой", k:"owl"}, {t:"Бояться мороза", k:"wolf"}, {t:"Прятаться от людей", k:"mouse"}], correct: "Видеть красоту зимней природы" },
+    { q: "Кто написал рассказ?", imgKey: "bianki", answers: [{t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Е. Чарушин", k:"charushin"}, {t:"Б. Житков", k:"bianki"}], correct: "В. Бианки" },
+    { q: "Где живёт снегирь?", imgKey: "bird", answers: [{t:"В лесу", k:"tree"}, {t:"В море", k:"sea"}, {t:"Во дворе", k:"yard"}, {t:"В доме", k:"house"}], correct: "В лесу" }
+  ],
+  "Журка": [
+    { q: "Кто такой Журка?", imgKey: "crane", answers: [{t:"Журавль", k:"crane"}, {t:"Щенок", k:"puppy"}, {t:"Котёнок", k:"cat"}, {t:"Медвежонок", k:"bear"}], correct: "Журавль" },
+    { q: "Кто приручил Журку?", imgKey: "crane", answers: [{t:"Люди", k:"house"}, {t:"Лиса", k:"fox"}, {t:"Волк", k:"wolf"}, {t:"Сова", k:"owl"}], correct: "Люди" },
+    { q: "Чему учит рассказ?", imgKey: "crane", answers: [{t:"Дружбе и заботе о животных", k:"crane"}, {t:"Не кормить птиц", k:"bread"}, {t:"Бояться журавлей", k:"crow"}, {t:"Ловить птиц", k:"nest"}], correct: "Дружбе и заботе о животных" },
+    { q: "Кто написал рассказ?", imgKey: "prishvin", answers: [{t:"М. Пришвин", k:"prishvin"}, {t:"В. Бианки", k:"bianki"}, {t:"Е. Чарушин", k:"charushin"}, {t:"Б. Житков", k:"bianki"}], correct: "М. Пришвин" },
+    { q: "Где жил Журка?", imgKey: "crane", answers: [{t:"У людей во дворе", k:"yard"}, {t:"В море", k:"sea"}, {t:"В гнезде на дереве", k:"nest"}, {t:"В норе", k:"mouse"}], correct: "У людей во дворе" }
+  ],
+  "Ребята и утята": [
+    { q: "Кого встретили ребята?", imgKey: "duck", answers: [{t:"Утку с утятами", k:"duck"}, {t:"Зайца", k:"puppy"}, {t:"Лису", k:"fox"}, {t:"Кота", k:"cat"}], correct: "Утку с утятами" },
+    { q: "Что сделали ребята?", imgKey: "duck", answers: [{t:"Хотели поймать утят", k:"duck"}, {t:"Покормили утят", k:"bread"}, {t:"Помогли утятам", k:"nest"}, {t:"Спрятались", k:"tree"}], correct: "Хотели поймать утят" },
+    { q: "Кто остановил ребят?", imgKey: "prishvin", answers: [{t:"Автор-рассказчик", k:"prishvin"}, {t:"Утка", k:"duck"}, {t:"Утята", k:"bird"}, {t:"Волк", k:"wolf"}], correct: "Автор-рассказчик" },
+    { q: "Кто написал рассказ?", imgKey: "prishvin", answers: [{t:"М. Пришвин", k:"prishvin"}, {t:"В. Бианки", k:"bianki"}, {t:"Е. Чарушин", k:"charushin"}, {t:"Б. Житков", k:"bianki"}], correct: "М. Пришвин" },
+    { q: "Куда шла утка с утятами?", imgKey: "duck", answers: [{t:"К воде", k:"sea"}, {t:"В лес", k:"tree"}, {t:"Во двор", k:"yard"}, {t:"В дом", k:"house"}], correct: "К воде" }
+  ],
+  "Лисичкин хлеб": [
+    { q: "Что такое «лисичкин хлеб»?", imgKey: "bread", answers: [{t:"Хлеб, который приносит дедушка из леса", k:"bread"}, {t:"Хлеб для лисы", k:"fox"}, {t:"Пирог", k:"bread"}, {t:"Булка", k:"bread"}], correct: "Хлеб, который приносит дедушка из леса" },
+    { q: "Кто главная героиня?", imgKey: "chicken", answers: [{t:"Девочка Зина", k:"chicken"}, {t:"Лисица", k:"fox"}, {t:"Мама", k:"house"}, {t:"Собака", k:"puppy"}], correct: "Девочка Зина" },
+    { q: "Чему учит рассказ?", imgKey: "bread", answers: [{t:"Любить лес и его дары", k:"tree"}, {t:"Не есть хлеб", k:"bread"}, {t:"Бояться леса", k:"wolf"}, {t:"Ловить лисиц", k:"fox"}], correct: "Любить лес и его дары" },
+    { q: "Кто написал рассказ?", imgKey: "prishvin", answers: [{t:"М. Пришвин", k:"prishvin"}, {t:"В. Бианки", k:"bianki"}, {t:"Е. Чарушин", k:"charushin"}, {t:"Б. Житков", k:"bianki"}], correct: "М. Пришвин" },
+    { q: "Откуда дедушка приносил хлеб?", imgKey: "tree", answers: [{t:"Из леса", k:"tree"}, {t:"Из магазина", k:"house"}, {t:"Из моря", k:"sea"}, {t:"Из двора", k:"yard"}], correct: "Из леса" }
+  ],
+  "Гаечки": [
+    { q: "Кто такие гаечки?", imgKey: "bird", answers: [{t:"Маленькие синички", k:"tit"}, {t:"Воробьи", k:"sparrow"}, {t:"Снегири", k:"bird"}, {t:"Дятлы", k:"woodpecker"}], correct: "Маленькие синички" },
+    { q: "Где жили гаечки?", imgKey: "tree", answers: [{t:"В лесу", k:"tree"}, {t:"В городе", k:"house"}, {t:"В доме", k:"house"}, {t:"В воде", k:"sea"}], correct: "В лесу" },
+    { q: "Что делали гаечки?", imgKey: "bird", answers: [{t:"Летали и искали корм", k:"bird"}, {t:"Спали", k:"owl"}, {t:"Строили дом", k:"nest"}, {t:"Пели песни", k:"tit"}], correct: "Летали и искали корм" },
+    { q: "Кто написал рассказ?", imgKey: "prishvin", answers: [{t:"М. Пришвин", k:"prishvin"}, {t:"В. Бианки", k:"bianki"}, {t:"Е. Чарушин", k:"charushin"}, {t:"Б. Житков", k:"bianki"}], correct: "М. Пришвин" },
+    { q: "Какие птицы гаечки по размеру?", imgKey: "bird", answers: [{t:"Маленькие", k:"tit"}, {t:"Большие", k:"crow"}, {t:"Огромные", k:"crane"}, {t:"Средние", k:"magpie"}], correct: "Маленькие" }
+  ],
+  "Золотой луг": [
+    { q: "Почему луг назывался золотым?", imgKey: "dandelion", answers: [{t:"Из-за одуванчиков", k:"dandelion"}, {t:"Из-за солнца", k:"snow"}, {t:"Из-за песка", k:"sea"}, {t:"Из-за жёлтых листьев", k:"tree"}], correct: "Из-за одуванчиков" },
+    { q: "Что происходило с одуванчиками днём?", imgKey: "dandelion", answers: [{t:"Раскрывались", k:"dandelion"}, {t:"Закрывались", k:"owl"}, {t:"Опадали", k:"snow"}, {t:"Чернели", k:"crow"}], correct: "Раскрывались" },
+    { q: "Что поняли ребята?", imgKey: "dandelion", answers: [{t:"Что природа живая и меняется", k:"flower"}, {t:"Что одуванчики вредны", k:"wolf"}, {t:"Что луг некрасивый", k:"snow"}, {t:"Что надо топтать траву", k:"bear"}], correct: "Что природа живая и меняется" },
+    { q: "Кто написал рассказ?", imgKey: "prishvin", answers: [{t:"М. Пришвин", k:"prishvin"}, {t:"В. Бианки", k:"bianki"}, {t:"Е. Чарушин", k:"charushin"}, {t:"Б. Житков", k:"bianki"}], correct: "М. Пришвин" },
+    { q: "Когда одуванчики закрываются?", imgKey: "dandelion", answers: [{t:"Вечером", k:"owl"}, {t:"Утром", k:"bird"}, {t:"Днём", k:"snow"}, {t:"Никогда", k:"tree"}], correct: "Вечером" }
+  ],
+  "Лесной доктор": [
+    { q: "Кого называют лесным доктором?", imgKey: "woodpecker", answers: [{t:"Дятла", k:"woodpecker"}, {t:"Сову", k:"owl"}, {t:"Ежа", k:"hedgehog"}, {t:"Зайца", k:"puppy"}], correct: "Дятла" },
+    { q: "Что лечит дятел?", imgKey: "woodpecker", answers: [{t:"Деревья от жуков", k:"tree"}, {t:"Птиц", k:"bird"}, {t:"Зверей", k:"bear"}, {t:"Траву", k:"flower"}], correct: "Деревья от жуков" },
+    { q: "Чему учит рассказ?", imgKey: "tree", answers: [{t:"Беречь лес и его обитателей", k:"tree"}, {t:"Не гулять в лесу", k:"wolf"}, {t:"Рубить деревья", k:"woodpecker"}, {t:"Ловить дятлов", k:"nest"}], correct: "Беречь лес и его обитателей" },
+    { q: "Кто написал рассказ?", imgKey: "prishvin", answers: [{t:"М. Пришвин", k:"prishvin"}, {t:"В. Бианки", k:"bianki"}, {t:"Е. Чарушин", k:"charushin"}, {t:"Б. Житков", k:"bianki"}], correct: "М. Пришвин" },
+    { q: "Как дятел лечит дерево?", imgKey: "woodpecker", answers: [{t:"Долбит кору и достаёт жуков", k:"woodpecker"}, {t:"Поливает водой", k:"sea"}, {t:"Укрывает листьями", k:"flower"}, {t:"Поёт песни", k:"bird"}], correct: "Долбит кору и достаёт жуков" }
+  ],
+  "Этажи леса": [
+    { q: "Что такое «этажи леса»?", imgKey: "tree", answers: [{t:"Ярусы деревьев и растений", k:"tree"}, {t:"Дома в лесу", k:"house"}, {t:"Горы", k:"snow"}, {t:"Дороги", k:"yard"}], correct: "Ярусы деревьев и растений" },
+    { q: "Кто живёт на разных этажах леса?", imgKey: "tree", answers: [{t:"Разные птицы и звери", k:"bird"}, {t:"Только люди", k:"house"}, {t:"Только рыбы", k:"sea"}, {t:"Никто", k:"owl"}], correct: "Разные птицы и звери" },
+    { q: "Чему учит рассказ?", imgKey: "tree", answers: [{t:"Понимать, как устроен лес", k:"tree"}, {t:"Строить дома в лесу", k:"house"}, {t:"Не смотреть по сторонам", k:"owl"}, {t:"Бояться леса", k:"wolf"}], correct: "Понимать, как устроен лес" },
+    { q: "Кто написал рассказ?", imgKey: "prishvin", answers: [{t:"М. Пришвин", k:"prishvin"}, {t:"В. Бианки", k:"bianki"}, {t:"Е. Чарушин", k:"charushin"}, {t:"Б. Житков", k:"bianki"}], correct: "М. Пришвин" },
+    { q: "Сколько этажей в лесу?", imgKey: "tree", answers: [{t:"Несколько ярусов", k:"tree"}, {t:"Один", k:"house"}, {t:"Два", k:"flower"}, {t:"Пять", k:"owl"}], correct: "Несколько ярусов" }
+  ],
+  "Как поссорились кошка с собакой": [
+    { q: "Кто поссорился?", imgKey: "cat", answers: [{t:"Кошка и собака", k:"cat"}, {t:"Кот и мышь", k:"mouse"}, {t:"Собака и волк", k:"wolf"}, {t:"Кошка и птица", k:"bird"}], correct: "Кошка и собака" },
+    { q: "Из-за чего произошла ссора?", imgKey: "cat", answers: [{t:"Из-за непонимания и разных привычек", k:"cat"}, {t:"Из-за еды", k:"bread"}, {t:"Из-за игрушки", k:"puppy"}, {t:"Из-за дома", k:"house"}], correct: "Из-за непонимания и разных привычек" },
+    { q: "Чему учит рассказ?", imgKey: "cat", answers: [{t:"Жить дружно и понимать друг друга", k:"yard"}, {t:"Не заводить животных", k:"house"}, {t:"Ссориться — это хорошо", k:"wolf"}, {t:"Собаки лучше кошек", k:"puppy"}], correct: "Жить дружно и понимать друг друга" },
+    { q: "Кто написал рассказ?", imgKey: "prishvin", answers: [{t:"М. Пришвин", k:"prishvin"}, {t:"В. Бианки", k:"bianki"}, {t:"Е. Чарушин", k:"charushin"}, {t:"Б. Житков", k:"bianki"}], correct: "М. Пришвин" },
+    { q: "Где жили кошка и собака?", imgKey: "yard", answers: [{t:"Во дворе", k:"yard"}, {t:"В лесу", k:"tree"}, {t:"В море", k:"sea"}, {t:"В гнезде", k:"nest"}], correct: "Во дворе" }
+  ],
+  "Кто как живёт": [
+    { q: "О чём эта книга?", imgKey: "house", answers: [{t:"О том, где живут разные животные", k:"house"}, {t:"О путешествиях", k:"sea"}, {t:"О машинах", k:"yard"}, {t:"О цветах", k:"flower"}], correct: "О том, где живут разные животные" },
+    { q: "Кто строит себе дом?", imgKey: "nest", answers: [{t:"Птицы, звери, насекомые", k:"nest"}, {t:"Только люди", k:"house"}, {t:"Только рыбы", k:"sea"}, {t:"Никто", k:"owl"}], correct: "Птицы, звери, насекомые" },
+    { q: "Чему учит книга?", imgKey: "house", answers: [{t:"Наблюдать за животными", k:"bird"}, {t:"Бояться животных", k:"wolf"}, {t:"Не смотреть по сторонам", k:"owl"}, {t:"Ловить животных", k:"nest"}], correct: "Наблюдать за животными" },
+    { q: "Кто написал книгу?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"bianki"}], correct: "Е. Чарушин" },
+    { q: "Где живёт птица?", imgKey: "nest", answers: [{t:"В гнезде", k:"nest"}, {t:"В норе", k:"mouse"}, {t:"В море", k:"sea"}, {t:"Во дворе", k:"yard"}], correct: "В гнезде" }
+  ],
+  "Курочка": [
+    { q: "Кто главная героиня?", imgKey: "chicken", answers: [{t:"Курочка", k:"chicken"}, {t:"Утка", k:"duck"}, {t:"Гусыня", k:"crane"}, {t:"Индюшка", k:"bird"}], correct: "Курочка" },
+    { q: "Что делала Курочка?", imgKey: "chicken", answers: [{t:"Искала корм и заботилась о цыплятах", k:"chicken"}, {t:"Спала", k:"owl"}, {t:"Плавала", k:"sea"}, {t:"Летала высоко", k:"crane"}], correct: "Искала корм и заботилась о цыплятах" },
+    { q: "Чему учит рассказ?", imgKey: "chicken", answers: [{t:"Заботе о близких", k:"chicken"}, {t:"Не есть зерно", k:"bread"}, {t:"Бояться двора", k:"wolf"}, {t:"Прятаться", k:"nest"}], correct: "Заботе о близких" },
+    { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"bianki"}], correct: "Е. Чарушин" },
+    { q: "Где живёт Курочка?", imgKey: "yard", answers: [{t:"Во дворе", k:"yard"}, {t:"В лесу", k:"tree"}, {t:"В море", k:"sea"}, {t:"В гнезде", k:"nest"}], correct: "Во дворе" }
+  ],
+  "На нашем дворе": [
+    { q: "Кто живёт на дворе?", imgKey: "yard", answers: [{t:"Домашние животные и птицы", k:"yard"}, {t:"Дикие звери", k:"wolf"}, {t:"Рыбы", k:"sea"}, {t:"Насекомые", k:"ant"}], correct: "Домашние животные и птицы" },
+    { q: "Кого можно увидеть на дворе?", imgKey: "yard", answers: [{t:"Курочек, уток, собаку, кошку", k:"chicken"}, {t:"Только траву", k:"flower"}, {t:"Только машины", k:"house"}, {t:"Только людей", k:"house"}], correct: "Курочек, уток, собаку, кошку" },
+    { q: "Чему учит рассказ?", imgKey: "yard", answers: [{t:"Любить домашних животных", k:"cat"}, {t:"Не выходить во двор", k:"house"}, {t:"Бояться птиц", k:"crow"}, {t:"Не кормить животных", k:"bread"}], correct: "Любить домашних животных" },
+    { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"bianki"}], correct: "Е. Чарушин" },
+    { q: "Кто из животных даёт молоко?", imgKey: "cow", answers: [{t:"Корова", k:"cow"}, {t:"Курочка", k:"chicken"}, {t:"Кошка", k:"cat"}, {t:"Собака", k:"puppy"}], correct: "Корова" }
+  ],
+  "Теремок": [
+    { q: "Кто первым поселился в теремке?", imgKey: "house", answers: [{t:"Мышка-норушка", k:"mouse"}, {t:"Лягушка-квакушка", k:"duck"}, {t:"Зайчик", k:"puppy"}, {t:"Лисичка", k:"fox"}], correct: "Мышка-норушка" },
+    { q: "Кто разрушил теремок?", imgKey: "bear", answers: [{t:"Медведь", k:"bear"}, {t:"Волк", k:"wolf"}, {t:"Лиса", k:"fox"}, {t:"Заяц", k:"puppy"}], correct: "Медведь" },
+    { q: "Чему учит сказка?", imgKey: "house", answers: [{t:"Дружбе и взаимопомощи", k:"house"}, {t:"Не строить дома", k:"tree"}, {t:"Бояться зверей", k:"wolf"}, {t:"Не пускать гостей", k:"mouse"}], correct: "Дружбе и взаимопомощи" },
+    { q: "Кто обработал сказку?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"bianki"}], correct: "Е. Чарушин" },
+    { q: "Из чего был теремок?", imgKey: "tree", answers: [{t:"Из дерева", k:"tree"}, {t:"Из камня", k:"house"}, {t:"Из снега", k:"snow"}, {t:"Из песка", k:"sea"}], correct: "Из дерева" }
+  ],
+  "Почему Тюпу прозвали Тюпой": [
+    { q: "Кто такой Тюпа?", imgKey: "puppy", answers: [{t:"Щенок", k:"puppy"}, {t:"Котёнок", k:"cat"}, {t:"Медвежонок", k:"bear"}, {t:"Лисёнок", k:"fox"}], correct: "Щенок" },
+    { q: "Почему его так назвали?", imgKey: "puppy", answers: [{t:"Он смешно тюпал — неуклюже бегал", k:"puppy"}, {t:"Он был очень большой", k:"bear"}, {t:"Он был сердитый", k:"wolf"}, {t:"Он был полосатый", k:"cat"}], correct: "Он смешно тюпал — неуклюже бегал" },
+    { q: "Какой характер у Тюпы?", imgKey: "puppy", answers: [{t:"Любопытный и весёлый", k:"puppy"}, {t:"Злой и сердитый", k:"wolf"}, {t:"Ленивый", k:"bear"}, {t:"Грустный", k:"crow"}], correct: "Любопытный и весёлый" },
+    { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"bianki"}], correct: "Е. Чарушин" },
+    { q: "Где живёт Тюпа?", imgKey: "yard", answers: [{t:"Во дворе", k:"yard"}, {t:"В лесу", k:"tree"}, {t:"В море", k:"sea"}, {t:"В гнезде", k:"nest"}], correct: "Во дворе" }
+  ],
+  "Почему Тюпа не ловит птиц": [
+    { q: "Кого не ловит Тюпа?", imgKey: "bird", answers: [{t:"Птиц", k:"bird"}, {t:"Мышей", k:"mouse"}, {t:"Бабочек", k:"flower"}, {t:"Жуков", k:"ant"}], correct: "Птиц" },
+    { q: "Почему Тюпа не ловит птиц?", imgKey: "puppy", answers: [{t:"Он с ними подружился", k:"bird"}, {t:"Он их боялся", k:"crow"}, {t:"Он не умел бегать", k:"bear"}, {t:"Ему было лень", k:"owl"}], correct: "Он с ними подружился" },
+    { q: "Чему учит рассказ?", imgKey: "bird", answers: [{t:"Дружбе между разными животными", k:"bird"}, {t:"Не смотреть на птиц", k:"owl"}, {t:"Ловить всех птиц", k:"fox"}, {t:"Бояться птиц", k:"crow"}], correct: "Дружбе между разными животными" },
+    { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"bianki"}], correct: "Е. Чарушин" },
+    { q: "С кем дружит Тюпа?", imgKey: "bird", answers: [{t:"С птицами", k:"bird"}, {t:"С волком", k:"wolf"}, {t:"С лисой", k:"fox"}, {t:"С медведем", k:"bear"}], correct: "С птицами" }
+  ],
+  "Лисята": [
+    { q: "Кто главные герои?", imgKey: "fox", answers: [{t:"Лисята", k:"fox"}, {t:"Волчата", k:"wolf"}, {t:"Медвежата", k:"bear"}, {t:"Зайчата", k:"puppy"}], correct: "Лисята" },
+    { q: "Что делали лисята?", imgKey: "fox", answers: [{t:"Играли и учились охотиться", k:"fox"}, {t:"Спали", k:"owl"}, {t:"Плавали", k:"sea"}, {t:"Летали", k:"bird"}], correct: "Играли и учились охотиться" },
+    { q: "Чему учит рассказ?", imgKey: "fox", answers: [{t:"Любить природу и животных", k:"fox"}, {t:"Бояться лисят", k:"wolf"}, {t:"Ловить лисят", k:"nest"}, {t:"Не гулять в лесу", k:"tree"}], correct: "Любить природу и животных" },
+    { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"bianki"}], correct: "Е. Чарушин" },
+    { q: "Где живут лисята?", imgKey: "tree", answers: [{t:"В лесу", k:"tree"}, {t:"Во дворе", k:"yard"}, {t:"В море", k:"sea"}, {t:"В доме", k:"house"}], correct: "В лесу" }
+  ],
+  "Воробей": [
+    { q: "Кто главный герой?", imgKey: "sparrow", answers: [{t:"Воробей", k:"sparrow"}, {t:"Синица", k:"tit"}, {t:"Снегирь", k:"bird"}, {t:"Дятел", k:"woodpecker"}], correct: "Воробей" },
+    { q: "Что делал воробей?", imgKey: "sparrow", answers: [{t:"Искал корм и чирикал", k:"sparrow"}, {t:"Спал", k:"owl"}, {t:"Плавал", k:"sea"}, {t:"Строил дом", k:"nest"}], correct: "Искал корм и чирикал" },
+    { q: "Чему учит рассказ?", imgKey: "sparrow", answers: [{t:"Наблюдать за птицами", k:"sparrow"}, {t:"Бояться птиц", k:"crow"}, {t:"Ловить птиц", k:"nest"}, {t:"Не кормить птиц", k:"bread"}], correct: "Наблюдать за птицами" },
+    { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"bianki"}], correct: "Е. Чарушин" },
+    { q: "Где живёт воробей?", imgKey: "yard", answers: [{t:"Рядом с людьми", k:"yard"}, {t:"В море", k:"sea"}, {t:"В гнезде на дереве", k:"nest"}, {t:"В норе", k:"mouse"}], correct: "Рядом с людьми" }
+  ],
+  "Сказка, которую Никита сам рассказал": [
+    { q: "Кто рассказал сказку?", imgKey: "bird", answers: [{t:"Мальчик Никита", k:"bird"}, {t:"Дедушка", k:"house"}, {t:"Мама", k:"house"}, {t:"Бабушка", k:"house"}], correct: "Мальчик Никита" },
+    { q: "О чём была сказка?", imgKey: "bird", answers: [{t:"О животных и приключениях", k:"bird"}, {t:"О машинах", k:"yard"}, {t:"О космосе", k:"snow"}, {t:"О школе", k:"house"}], correct: "О животных и приключениях" },
+    { q: "Чему учит рассказ?", imgKey: "bird", answers: [{t:"Фантазировать и рассказывать", k:"bird"}, {t:"Не рассказывать сказки", k:"owl"}, {t:"Бояться темноты", k:"wolf"}, {t:"Молчать", k:"mouse"}], correct: "Фантазировать и рассказывать" },
+    { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"bianki"}], correct: "Е. Чарушин" },
+    { q: "Кто такой Никита?", imgKey: "bird", answers: [{t:"Мальчик", k:"bird"}, {t:"Щенок", k:"puppy"}, {t:"Котёнок", k:"cat"}, {t:"Медвежонок", k:"bear"}], correct: "Мальчик" }
+  ],
+  "Томка": [
+    { q: "Кто такой Томка?", imgKey: "puppy", answers: [{t:"Щенок", k:"puppy"}, {t:"Котёнок", k:"cat"}, {t:"Медвежонок", k:"bear"}, {t:"Лисёнок", k:"fox"}], correct: "Щенок" },
+    { q: "Что делал Томка?", imgKey: "puppy", answers: [{t:"Играл и учился", k:"puppy"}, {t:"Спал целыми днями", k:"owl"}, {t:"Летал", k:"bird"}, {t:"Плавал в море", k:"sea"}], correct: "Играл и учился" },
+    { q: "Чему учит рассказ?", imgKey: "puppy", answers: [{t:"Заботе о животных", k:"puppy"}, {t:"Бояться щенков", k:"wolf"}, {t:"Не играть с собакой", k:"bear"}, {t:"Ловить собак", k:"nest"}], correct: "Заботе о животных" },
+    { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"bianki"}], correct: "Е. Чарушин" },
+    { q: "Где живёт Томка?", imgKey: "yard", answers: [{t:"Во дворе", k:"yard"}, {t:"В лесу", k:"tree"}, {t:"В море", k:"sea"}, {t:"В гнезде", k:"nest"}], correct: "Во дворе" }
+  ],
+  "Как Томка научился плавать": [
+    { q: "Чему учился Томка?", imgKey: "puppy", answers: [{t:"Плавать", k:"sea"}, {t:"Летать", k:"bird"}, {t:"Прыгать", k:"puppy"}, {t:"Рыть нору", k:"mouse"}], correct: "Плавать" },
+    { q: "Кто помог Томке?", imgKey: "puppy", answers: [{t:"Ребята", k:"bird"}, {t:"Кошка", k:"cat"}, {t:"Утка", k:"duck"}, {t:"Рыба", k:"sea"}], correct: "Ребята" },
+    { q: "Чему учит рассказ?", imgKey: "puppy", answers: [{t:"Не бояться учиться новому", k:"puppy"}, {t:"Не подходить к воде", k:"sea"}, {t:"Бояться плавать", k:"owl"}, {t:"Не дружить", k:"wolf"}], correct: "Не бояться учиться новому" },
+    { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"bianki"}], correct: "Е. Чарушин" },
+    { q: "Где Томка учился плавать?", imgKey: "sea", answers: [{t:"В речке", k:"sea"}, {t:"В море", k:"sea"}, {t:"В бассейне", k:"house"}, {t:"В луже", k:"yard"}], correct: "В речке" }
+  ],
+  "Томка испугался": [
+    { q: "Чего испугался Томка?", imgKey: "puppy", answers: [{t:"Незнакомого зверя или звука", k:"wolf"}, {t:"Воды", k:"sea"}, {t:"Высоты", k:"tree"}, {t:"Темноты", k:"owl"}], correct: "Незнакомого зверя или звука" },
+    { q: "Кто успокоил Томку?", imgKey: "puppy", answers: [{t:"Хозяин", k:"house"}, {t:"Кошка", k:"cat"}, {t:"Ворона", k:"crow"}, {t:"Ёж", k:"hedgehog"}], correct: "Хозяин" },
+    { q: "Чему учит рассказ?", imgKey: "puppy", answers: [{t:"Не бояться и доверять друзьям", k:"puppy"}, {t:"Бояться всего", k:"wolf"}, {t:"Не выходить из дома", k:"house"}, {t:"Не играть", k:"bear"}], correct: "Не бояться и доверять друзьям" },
+    { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"bianki"}], correct: "Е. Чарушин" },
+    { q: "Где был Томка?", imgKey: "tree", answers: [{t:"В лесу", k:"tree"}, {t:"В море", k:"sea"}, {t:"В доме", k:"house"}, {t:"В гнезде", k:"nest"}], correct: "В лесу" }
+  ],
+  "Томкины сны": [
+    { q: "Что снилось Томке?", imgKey: "puppy", answers: [{t:"Разные сны о животных", k:"bird"}, {t:"Только еда", k:"bread"}, {t:"Только вода", k:"sea"}, {t:"Ничего", k:"owl"}], correct: "Разные сны о животных" },
+    { q: "Как спал Томка?", imgKey: "puppy", answers: [{t:"Смешно дёргал лапами во сне", k:"puppy"}, {t:"Спокойно", k:"bear"}, {t:"С открытыми глазами", k:"owl"}, {t:"Не спал", k:"wolf"}], correct: "Смешно дёргал лапами во сне" },
+    { q: "Чему учит рассказ?", imgKey: "puppy", answers: [{t:"Наблюдать за животными", k:"puppy"}, {t:"Не спать", k:"owl"}, {t:"Бояться снов", k:"wolf"}, {t:"Не мечтать", k:"bear"}], correct: "Наблюдать за животными" },
+    { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"bianki"}], correct: "Е. Чарушин" },
+    { q: "Где спал Томка?", imgKey: "yard", answers: [{t:"Дома или во дворе", k:"yard"}, {t:"В лесу", k:"tree"}, {t:"В море", k:"sea"}, {t:"В гнезде", k:"nest"}], correct: "Дома или во дворе" }
+  ],
+  "Как Томка не показался глупым": [
+    { q: "Почему Томка мог показаться глупым?", imgKey: "puppy", answers: [{t:"Он не сразу понял задание", k:"puppy"}, {t:"Он был очень умный", k:"owl"}, {t:"Он был большой", k:"bear"}, {t:"Он был злой", k:"wolf"}], correct: "Он не сразу понял задание" },
+    { q: "Что сделал Томка?", imgKey: "puppy", answers: [{t:"Справился с заданием", k:"puppy"}, {t:"Убежал", k:"fox"}, {t:"Заплакал", k:"cat"}, {t:"Спрятался", k:"mouse"}], correct: "Справился с заданием" },
+    { q: "Чему учит рассказ?", imgKey: "puppy", answers: [{t:"Не судить по первому впечатлению", k:"puppy"}, {t:"Не учиться", k:"owl"}, {t:"Бояться заданий", k:"wolf"}, {t:"Не стараться", k:"bear"}], correct: "Не судить по первому впечатлению" },
+    { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"bianki"}], correct: "Е. Чарушин" },
+    { q: "Кто занимался с Томкой?", imgKey: "puppy", answers: [{t:"Хозяин", k:"house"}, {t:"Кошка", k:"cat"}, {t:"Птица", k:"bird"}, {t:"Ёж", k:"hedgehog"}], correct: "Хозяин" }
+  ],
+  "Волчишко": [
+    { q: "Кто главный герой?", imgKey: "wolf", answers: [{t:"Волчишко", k:"wolf"}, {t:"Лисёнок", k:"fox"}, {t:"Медвежонок", k:"bear"}, {t:"Зайчонок", k:"puppy"}], correct: "Волчишко" },
+    { q: "Что делал Волчишко?", imgKey: "wolf", answers: [{t:"Учился жить в лесу", k:"tree"}, {t:"Спал", k:"owl"}, {t:"Плавал", k:"sea"}, {t:"Летал", k:"bird"}], correct: "Учился жить в лесу" },
+    { q: "Чему учит рассказ?", imgKey: "wolf", answers: [{t:"Любить природу и животных", k:"wolf"}, {t:"Бояться волков", k:"fox"}, {t:"Ловить волков", k:"nest"}, {t:"Не гулять в лесу", k:"bear"}], correct: "Любить природу и животных" },
+    { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"bianki"}], correct: "Е. Чарушин" },
+    { q: "Где живёт Волчишко?", imgKey: "tree", answers: [{t:"В лесу", k:"tree"}, {t:"Во дворе", k:"yard"}, {t:"В море", k:"sea"}, {t:"В доме", k:"house"}], correct: "В лесу" }
+  ],
+  "Корова": [
+    { q: "Кто главная героиня?", imgKey: "cow", answers: [{t:"Корова", k:"cow"}, {t:"Овца", k:"bird"}, {t:"Коза", k:"chicken"}, {t:"Лошадь", k:"puppy"}], correct: "Корова" },
+    { q: "Что делала корова?", imgKey: "cow", answers: [{t:"Давала молоко и паслась", k:"cow"}, {t:"Спала", k:"owl"}, {t:"Летала", k:"bird"}, {t:"Плавала", k:"sea"}], correct: "Давала молоко и паслась" },
+    { q: "Чему учит рассказ?", imgKey: "cow", answers: [{t:"Беречь домашних животных", k:"cow"}, {t:"Бояться коров", k:"wolf"}, {t:"Не пить молоко", k:"cat"}, {t:"Не выходить на луг", k:"tree"}], correct: "Беречь домашних животных" },
+    { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"bianki"}], correct: "Е. Чарушин" },
+    { q: "Где паслась корова?", imgKey: "flower", answers: [{t:"На лугу", k:"flower"}, {t:"В море", k:"sea"}, {t:"В лесу", k:"tree"}, {t:"В доме", k:"house"}], correct: "На лугу" }
+  ],
+  "Баран": [
+    { q: "Кто главный герой?", imgKey: "ram", answers: [{t:"Баран", k:"ram"}, {t:"Козёл", k:"cow"}, {t:"Бык", k:"bear"}, {t:"Конь", k:"puppy"}], correct: "Баран" },
+    { q: "Что делал баран?", imgKey: "ram", answers: [{t:"Пасся на лугу", k:"flower"}, {t:"Спал", k:"owl"}, {t:"Плавал", k:"sea"}, {t:"Летал", k:"bird"}], correct: "Пасся на лугу" },
+    { q: "Чему учит рассказ?", imgKey: "ram", answers: [{t:"Любить животных", k:"ram"}, {t:"Бояться баранов", k:"wolf"}, {t:"Не гулять на лугу", k:"tree"}, {t:"Не смотреть на животных", k:"owl"}], correct: "Любить животных" },
+    { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"bianki"}], correct: "Е. Чарушин" },
+    { q: "Где живёт баран?", imgKey: "yard", answers: [{t:"Во дворе", k:"yard"}, {t:"В лесу", k:"tree"}, {t:"В море", k:"sea"}, {t:"В гнезде", k:"nest"}], correct: "Во дворе" }
+  ],
+  "Как мальчик Женя научился говорить букву «р»": [
+    { q: "Какую букву не мог сказать Женя?", imgKey: "bird", answers: [{t:"Р", k:"bird"}, {t:"Ш", k:"snow"}, {t:"Ж", k:"wolf"}, {t:"Л", k:"tree"}], correct: "Р" },
+    { q: "Кто помог Жене?", imgKey: "bird", answers: [{t:"Друзья и упражнения", k:"bird"}, {t:"Никто", k:"owl"}, {t:"Волшебник", k:"bear"}, {t:"Кошка", k:"cat"}], correct: "Друзья и упражнения" },
+    { q: "Чему учит рассказ?", imgKey: "bird", answers: [{t:"Настойчивости и труду", k:"bird"}, {t:"Не учиться говорить", k:"owl"}, {t:"Бояться букв", k:"wolf"}, {t:"Молчать", k:"mouse"}], correct: "Настойчивости и труду" },
+    { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"bianki"}], correct: "Е. Чарушин" },
+    { q: "Кто такой Женя?", imgKey: "house", answers: [{t:"Мальчик", k:"house"}, {t:"Щенок", k:"puppy"}, {t:"Котёнок", k:"cat"}, {t:"Медвежонок", k:"bear"}], correct: "Мальчик" }
+  ],
+  "Хитрая мама": [
+    { q: "Кто главная героиня?", imgKey: "chicken", answers: [{t:"Мама", k:"chicken"}, {t:"Бабушка", k:"house"}, {t:"Сестра", k:"bird"}, {t:"Соседка", k:"cat"}], correct: "Мама" },
+    { q: "Почему мама хитрая?", imgKey: "chicken", answers: [{t:"Она придумала, как научить ребёнка", k:"chicken"}, {t:"Она обманывала", k:"fox"}, {t:"Она пряталась", k:"mouse"}, {t:"Она играла", k:"puppy"}], correct: "Она придумала, как научить ребёнка" },
+    { q: "Чему учит рассказ?", imgKey: "chicken", answers: [{t:"Любви и заботе родителей", k:"chicken"}, {t:"Не слушать маму", k:"wolf"}, {t:"Бояться родителей", k:"bear"}, {t:"Не играть", k:"owl"}], correct: "Любви и заботе родителей" },
+    { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"bianki"}], correct: "Е. Чарушин" },
+    { q: "Кого учила мама?", imgKey: "chicken", answers: [{t:"Ребёнка", k:"chicken"}, {t:"Котёнка", k:"cat"}, {t:"Щенка", k:"puppy"}, {t:"Медвежонка", k:"bear"}], correct: "Ребёнка" }
+  ],
+  "Страшный рассказ": [
+    { q: "Чего испугались ребята?", imgKey: "house", answers: [{t:"Странного звука ночью", k:"house"}, {t:"Собаки", k:"puppy"}, {t:"Вора", k:"fox"}, {t:"Грозы", k:"snow"}], correct: "Странного звука ночью" },
+    { q: "Кто оказался «страшным»?", imgKey: "hedgehog", answers: [{t:"Ёжик", k:"hedgehog"}, {t:"Волк", k:"wolf"}, {t:"Медведь", k:"bear"}, {t:"Сова", k:"owl"}], correct: "Ёжик" },
+    { q: "Чему учит рассказ?", imgKey: "hedgehog", answers: [{t:"Не бояться того, чего не знаешь", k:"hedgehog"}, {t:"Бояться темноты", k:"owl"}, {t:"Не спать ночью", k:"bird"}, {t:"Не выходить из дома", k:"house"}], correct: "Не бояться того, чего не знаешь" },
+    { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"bianki"}], correct: "Е. Чарушин" },
+    { q: "Где происходило действие?", imgKey: "house", answers: [{t:"В доме", k:"house"}, {t:"В лесу", k:"tree"}, {t:"В море", k:"sea"}, {t:"Во дворе", k:"yard"}], correct: "В доме" }
+  ],
+  "Птичье озеро": [
+    { q: "Кто живёт на птичьем озере?", imgKey: "duck", answers: [{t:"Разные птицы", k:"duck"}, {t:"Только рыбы", k:"sea"}, {t:"Только звери", k:"bear"}, {t:"Никто", k:"owl"}], correct: "Разные птицы" },
+    { q: "Что делают птицы на озере?", imgKey: "duck", answers: [{t:"Плавают, кормятся, выводят птенцов", k:"duck"}, {t:"Спят", k:"owl"}, {t:"Строят дома", k:"house"}, {t:"Летают в космос", k:"snow"}], correct: "Плавают, кормятся, выводят птенцов" },
+    { q: "Чему учит рассказ?", imgKey: "duck", answers: [{t:"Беречь природу и птиц", k:"duck"}, {t:"Не подходить к воде", k:"sea"}, {t:"Ловить птиц", k:"nest"}, {t:"Бояться озера", k:"wolf"}], correct: "Беречь природу и птиц" },
+    { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"bianki"}], correct: "Е. Чарушин" },
+    { q: "Какие птицы плавают на озере?", imgKey: "duck", answers: [{t:"Утки и гуси", k:"duck"}, {t:"Воробьи", k:"sparrow"}, {t:"Синицы", k:"tit"}, {t:"Дятлы", k:"woodpecker"}], correct: "Утки и гуси" }
+  ],
+  "Медвежонок": [
+    { q: "Кто главный герой?", imgKey: "bear", answers: [{t:"Медвежонок", k:"bear"}, {t:"Волчонок", k:"wolf"}, {t:"Лисёнок", k:"fox"}, {t:"Зайчонок", k:"puppy"}], correct: "Медвежонок" },
+    { q: "Что делал медвежонок?", imgKey: "bear", answers: [{t:"Играл и познавал мир", k:"bear"}, {t:"Спал", k:"owl"}, {t:"Плавал", k:"sea"}, {t:"Летал", k:"bird"}], correct: "Играл и познавал мир" },
+    { q: "Чему учит рассказ?", imgKey: "bear", answers: [{t:"Любить природу и животных", k:"bear"}, {t:"Бояться медведей", k:"wolf"}, {t:"Ловить медвежат", k:"nest"}, {t:"Не гулять в лесу", k:"tree"}], correct: "Любить природу и животных" },
+    { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"bianki"}], correct: "Е. Чарушин" },
+    { q: "Где живёт медвежонок?", imgKey: "tree", answers: [{t:"В лесу", k:"tree"}, {t:"Во дворе", k:"yard"}, {t:"В море", k:"sea"}, {t:"В доме", k:"house"}], correct: "В лесу" }
+  ]
+};
+
+function openQuizMenu() {
+  const authors = [
+    { name: "В. Бианки", key: "bianki" },
+    { name: "М. Пришвин", key: "prishvin" },
+    { name: "Е. Чарушин", key: "charushin" }
+  ];
+  const html = `
+    <h2>🎯 Викторина</h2>
+    <div class="rules-box">
+      <div class="rules-title">📖 Как играть</div>
+      Выбери писателя, потом произведение. Ответь на все вопросы. Если ответишь правильно — получишь звезду! В каждом произведении — 5 вопросов с картинками.
+    </div>
+    <div class="mode-select">
+      ${authors.map(a => `
+        <button class="mode-btn" onclick="openQuizWorks('${a.name}')">
+          ${imgHtml(a.key)}
+          <span>${a.name}</span>
+        </button>
+      `).join('')}
+    </div>
+    <button class="btn back-btn" onclick="showMenu()">← В меню</button>
+  `;
+  showGame(html);
+}
+
+function openQuizWorks(author) {
+  const list = works.filter(w => w.author === author);
+  const html = `
+    <h2>🎯 ${author}</h2>
+    <p class="subtitle">Выбери произведение</p>
+    <div class="mode-select scroll-list">
+      ${list.map(w => `
+        <button class="mode-btn" onclick="startQuiz('${w.title.replace(/'/g, "\\'")}')">
+          ${imgHtml(w.imgKey)}
+          <span>${w.title}</span>
+        </button>
+      `).join('')}
+    </div>
+    <button class="btn back-btn" onclick="openQuizMenu()">← К писателям</button>
+  `;
+  showGame(html);
+}
+
+let quizState = {};
+
+function startQuiz(workTitle) {
+  const questions = quizByWork[workTitle] || [];
+  quizState = { work: workTitle, questions, index: 0, score: 0, answered: false };
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const q = quizState.questions[quizState.index];
+  const answers = shuffle(q.answers);
+  const total = quizState.questions.length;
+  const html = `
+    <h2>🎯 ${quizState.work}</h2>
+    <div class="progress-bar"><div class="progress-fill" style="width:${(quizState.index / total) * 100}%"></div></div>
+    <div class="quiz-header">
+      <span>⭐ <span id="quiz-score">${quizState.score}</span></span>
+      <span>${quizState.index + 1} / ${total}</span>
+    </div>
+    ${imgHtml(q.imgKey, 110)}
+    <div class="question-text">${q.q}</div>
+    <div class="answers" id="quiz-answers"></div>
+    <div class="feedback" id="quiz-feedback"></div>
+    <button class="next-btn" id="quiz-next" onclick="nextQuiz()">Дальше →</button>
+    <button class="btn back-btn" onclick="openQuizWorks('${works.find(w => w.title === quizState.work).author}')">← Назад</button>
+  `;
+  showGame(html);
+  const answersContainer = document.getElementById('quiz-answers');
+  answers.forEach(a => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.innerHTML = `${imgHtml(a.k)}<span>${a.t}</span>`;
+    btn.onclick = () => selectQuizAnswer(a.t, btn);
+    answersContainer.appendChild(btn);
+  });
+  quizState.answered = false;
+}
+
+function selectQuizAnswer(answer, btn) {
+  if (quizState.answered) return;
+  quizState.answered = true;
+  const q = quizState.questions[quizState.index];
+  const allBtns = document.querySelectorAll('#quiz-answers .answer-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  if (answer === q.correct) {
+    btn.classList.add('correct');
+    quizState.score++;
+    document.getElementById('quiz-score').textContent = quizState.score;
+    document.getElementById('quiz-feedback').textContent = '✅ Правильно!';
+    document.getElementById('quiz-feedback').style.color = '#2d6a4f';
+  } else {
+    btn.classList.add('wrong');
+    allBtns.forEach(b => { if (b.textContent.includes(q.correct)) b.classList.add('correct'); });
+    document.getElementById('quiz-feedback').textContent = '❌ Не угадал';
+    document.getElementById('quiz-feedback').style.color = '#c1121f';
+  }
+  document.getElementById('quiz-next').classList.add('show');
+}
+
+function nextQuiz() {
+  quizState.index++;
+  if (quizState.index < quizState.questions.length) {
+    renderQuiz();
+  } else {
+    showFinal(quizState.score, quizState.questions.length);
+  }
+}
+
+// ================== ФИНАЛЬНЫЙ ЭКРАН ==================
+function showFinal(score, total) {
+  const percent = Math.round(score / total * 100);
+  let emoji, title, message;
+  if (percent === 100) { emoji = '🏆🌟'; title = 'Лесной знаток!'; message = 'Всё правильно! Молодец!'; }
+  else if (percent >= 80) { emoji = '🎉🦊'; title = 'Отлично!'; message = 'Ты хорошо справился!'; }
+  else if (percent >= 50) { emoji = '👍🐻'; title = 'Неплохо!'; message = 'Попробуй ещё раз!'; }
+  else { emoji = '📖🐦'; title = 'Есть куда расти!'; message = 'Попробуй ещё раз!'; }
+
+  const html = `
+    <div class="final-emoji">${emoji}</div>
+    <div class="final-title">${title}</div>
+    <div class="final-score">${score} / ${total}</div>
+    <div class="final-message">${message}</div>
+    <button class="btn start-btn" onclick="showMenu()">🔄 В меню</button>
+  `;
+  showGame(html);
+}
+
+// ================== 2. НАЙДИ ПАРУ ==================
+const memorySets = {
+  easy: works.slice(0, 6).map(w => ({ id: w.title, imgKey: w.imgKey })),
+  medium: works.slice(0, 10).map(w => ({ id: w.title, imgKey: w.imgKey })),
+  hard: works.slice(0, 12).map(w => ({ id: w.title, imgKey: w.imgKey }))
+};
+
+function openMemoryMenu() {
+  const html = `
+    <h2>🃏 Найди пару</h2>
+    <div class="rules-box">
+      <div class="rules-title">📖 Как играть</div>
+      Нажимай на карточки. Открылись две одинаковые картинки — они остаются открытыми. Найди все пары!
+    </div>
+    <div class="mode-select">
+      <button class="mode-btn" onclick="startMemory('easy')">${imgHtml('fox')}<span>6 пар</span></button>
+      <button class="mode-btn" onclick="startMemory('medium')">${imgHtml('bear')}<span>10 пар</span></button>
+      <button class="mode-btn" onclick="startMemory('hard')">${imgHtml('owl')}<span>12 пар</span></button>
+    </div>
+    <button class="btn back-btn" onclick="showMenu()">← В меню</button>
+  `;
+  showGame(html);
+}
+
+let memoryState = {};
+
+function startMemory(level) {
+  const set = memorySets[level];
+  const cards = [];
+  set.forEach(item => {
+    cards.push({ pairId: item.id, imgKey: item.imgKey });
+    cards.push({ pairId: item.id, imgKey: item.imgKey });
+  });
+  const shuffled = shuffle(cards);
+  memoryState = { cards: shuffled, flipped: [], matched: 0, total: set.length, moves: 0, lock: false };
+
+  const cols = level === 'easy' ? 4 : level === 'medium' ? 4 : 6;
+  const html = `
+    <h2>🃏 Найди пару</h2>
+    <div class="quiz-header">
+      <span>👆 Ходы: <span id="memory-moves">0</span></span>
+      <span>✅ Найдено: <span id="memory-found">0 / ${set.length}</span></span>
+    </div>
+    <div class="memory-grid" id="memory-grid" style="grid-template-columns: repeat(${cols}, 1fr);"></div>
+    <button class="btn back-btn" onclick="showMenu()">← В меню</button>
+  `;
+  showGame(html);
+  renderMemory();
+}
+
+function renderMemory() {
+  const grid = document.getElementById('memory-grid');
+  grid.innerHTML = '';
+  memoryState.cards.forEach((card, idx) => {
+    const div = document.createElement('div');
+    div.className = 'memory-card';
+    div.onclick = () => flipCard(idx);
+    grid.appendChild(div);
+  });
+}
+
+function flipCard(idx) {
+  if (memoryState.lock) return;
+  const card = memoryState.cards[idx];
+  const el = document.querySelectorAll('#memory-grid .memory-card')[idx];
+  if (el.classList.contains('flipped') || el.classList.contains('matched')) return;
+
+  el.classList.add('flipped');
+  el.innerHTML = imgHtml(card.imgKey);
+
+  memoryState.flipped.push({ idx, card, el });
+
+  if (memoryState.flipped.length === 2) {
+    memoryState.lock = true;
+    memoryState.moves++;
+    document.getElementById('memory-moves').textContent = memoryState.moves;
+    const [a, b] = memoryState.flipped;
+
+    if (a.card.pairId === b.card.pairId && a.idx !== b.idx) {
+      setTimeout(() => {
+        a.el.classList.add('matched');
+        b.el.classList.add('matched');
+        memoryState.matched++;
+        document.getElementById('memory-found').textContent = memoryState.matched + ' / ' + memoryState.total;
+        memoryState.flipped = [];
+        memoryState.lock = false;
+        if (memoryState.matched === memoryState.total) {
+          setTimeout(() => showFinal(memoryState.total, memoryState.total), 300);
+        }
+      }, 500);
+    } else {
+      setTimeout(() => {
+        a.el.classList.remove('flipped');
+        b.el.classList.remove('flipped');
+        a.el.innerHTML = '';
+        b.el.innerHTML = '';
+        memoryState.flipped = [];
+        memoryState.lock = false;
+      }, 900);
+    }
+  }
+}
+
+// ================== 3. СОБЕРИ ПАЗЛ ==================
+const puzzleImages = [
+  { imgKey: "hedgehog" }, { imgKey: "mouse" }, { imgKey: "owl" }, { imgKey: "crane" },
+  { imgKey: "dandelion" }, { imgKey: "puppy" }, { imgKey: "wolf" }, { imgKey: "bear" },
+  { imgKey: "cow" }, { imgKey: "fox" }
+];
+
+function openPuzzleMenu() {
+  const html = `
+    <h2>🧩 Собери пазл</h2>
+    <div class="rules-box">
+      <div class="rules-title">📖 Как играть</div>
+      Нажми на две плитки — они поменяются местами. Собери картинку целиком!
+    </div>
+    <div class="mode-select scroll-list">
+      ${puzzleImages.map((p, i) => `
+        <button class="mode-btn" onclick="startPuzzle(${i}, 3)">
+          ${imgHtml(p.imgKey)}
+          <span>Пазл ${i + 1}</span>
+        </button>
+      `).join('')}
+    </div>
+    <button class="btn back-btn" onclick="showMenu()">← В меню</button>
+  `;
+  showGame(html);
+}
+
+let puzzleState = {};
+
+function startPuzzle(imgIdx, size) {
+  const img = puzzleImages[imgIdx];
+  const total = size * size;
+  const tiles = [];
+  for (let i = 0; i < total; i++) tiles.push(i === total - 1 ? null : i);
+  puzzleState = { img, size, tiles, selected: null };
+
+  const html = `
+    <h2>🧩 Собери пазл</h2>
+    ${imgHtml(img.imgKey, 100)}
+    <div class="puzzle-grid" id="puzzle-grid" style="grid-template-columns: repeat(${size}, 1fr);"></div>
+    <div class="feedback" id="puzzle-feedback"></div>
+    <button class="btn back-btn" onclick="showMenu()">← В меню</button>
+  `;
+  showGame(html);
+  renderPuzzle();
+}
+
+function renderPuzzle() {
+  const grid = document.getElementById('puzzle-grid');
+  grid.innerHTML = '';
+  const { tiles, img } = puzzleState;
+  tiles.forEach((tile, idx) => {
+    const cell = document.createElement('div');
+    cell.className = 'puzzle-cell';
+    if (tile === null) cell.classList.add('empty');
+    else cell.innerHTML = imgHtml(img.imgKey);
+    if (puzzleState.selected === idx) cell.classList.add('selected');
+    cell.onclick = () => clickPuzzleTile(idx);
+    grid.appendChild(cell);
+  });
+}
+
+function clickPuzzleTile(idx) {
+  const { tiles } = puzzleState;
+  if (puzzleState.selected === null) {
+    if (tiles[idx] === null) return;
+    puzzleState.selected = idx;
+    renderPuzzle();
+  } else if (puzzleState.selected === idx) {
+    puzzleState.selected = null;
+    renderPuzzle();
+  } else {
+    const tmp = tiles[puzzleState.selected];
+    tiles[puzzleState.selected] = tiles[idx];
+    tiles[idx] = tmp;
+    puzzleState.selected = null;
+    renderPuzzle();
+    checkPuzzleWin();
+  }
+}
+
+function checkPuzzleWin() {
+  const { tiles, size } = puzzleState;
+  const total = size * size;
+  let win = true;
+  for (let i = 0; i < total - 1; i++) {
+    if (tiles[i] !== i) { win = false; break; }
+  }
+  if (win) {
+    document.getElementById('puzzle-feedback').textContent = '🎉 Пазл собран! Молодец!';
+    setTimeout(() => showFinal(1, 1), 1500);
+  }
+}
+
+// ================== 4. КТО ГДЕ ЖИВЁТ ==================
+const sortingData = {
+  zones: [
+    { id: 'les', imgKey: 'tree' },
+    { id: 'dvor', imgKey: 'yard' },
+    { id: 'more', imgKey: 'sea' },
+    { id: 'gnezdo', imgKey: 'nest' }
+  ],
+  items: [
+    { imgKey: 'hedgehog', zone: 'les' }, { imgKey: 'fox', zone: 'les' }, { imgKey: 'bear', zone: 'les' },
+    { imgKey: 'owl', zone: 'les' }, { imgKey: 'ant', zone: 'les' }, { imgKey: 'tit', zone: 'les' },
+    { imgKey: 'woodpecker', zone: 'les' }, { imgKey: 'wolf', zone: 'les' },
+    { imgKey: 'chicken', zone: 'dvor' }, { imgKey: 'cow', zone: 'dvor' }, { imgKey: 'ram', zone: 'dvor' },
+    { imgKey: 'puppy', zone: 'dvor' }, { imgKey: 'cat', zone: 'dvor' }, { imgKey: 'house', zone: 'dvor' },
+    { imgKey: 'mouse', zone: 'dvor' },
+    { imgKey: 'duck', zone: 'more' }, { imgKey: 'crane', zone: 'more' },
+    { imgKey: 'sparrow', zone: 'gnezdo' }, { imgKey: 'bird', zone: 'gnezdo' },
+    { imgKey: 'magpie', zone: 'gnezdo' }, { imgKey: 'crow', zone: 'gnezdo' }
+  ]
+};
+
+function openSortingMenu() {
+  const html = `
+    <h2>🏠 Кто где живёт</h2>
+    <div class="rules-box">
+      <div class="rules-title">📖 Как играть</div>
+      Нажми на картинку животного, потом на домик, где оно живёт. Если правильно — животное останется в домике.
+    </div>
+    <div class="mode-select">
+      <button class="mode-btn" onclick="startSorting(6)">${imgHtml('hedgehog')}<span>6 животных</span></button>
+      <button class="mode-btn" onclick="startSorting(12)">${imgHtml('fox')}<span>12 животных</span></button>
+      <button class="mode-btn" onclick="startSorting(20)">${imgHtml('bear')}<span>20 животных</span></button>
+    </div>
+    <button class="btn back-btn" onclick="showMenu()">← В меню</button>
+  `;
+  showGame(html);
+}
+
+let sortState = {};
+
+function startSorting(count) {
+  const items = shuffle(sortingData.items).slice(0, count);
+  sortState = { items, zones: sortingData.zones, selected: null, placed: {} };
+  sortState.zones.forEach(z => sortState.placed[z.id] = []);
+
+  const html = `
+    <h2>🏠 Кто где живёт</h2>
+    <div class="sorting-pool" id="sorting-pool"></div>
+    <div class="sorting-zones" id="sorting-zones"></div>
+    <div class="feedback" id="sorting-feedback"></div>
+    <button class="btn back-btn" onclick="showMenu()">← В меню</button>
+  `;
+  showGame(html);
+  renderSorting();
+}
+
+function renderSorting() {
+  const pool = document.getElementById('sorting-pool');
+  pool.innerHTML = '';
+  sortState.items.forEach((item, idx) => {
+    if (Object.values(sortState.placed).flat().includes(idx)) return;
+    const div = document.createElement('div');
+    div.className = 'sorting-item';
+    if (sortState.selected === idx) div.classList.add('selected');
+    div.innerHTML = imgHtml(item.imgKey);
+    div.onclick = () => selectSortingItem(idx);
+    pool.appendChild(div);
+  });
+
+  const zonesEl = document.getElementById('sorting-zones');
+  zonesEl.innerHTML = '';
+  sortState.zones.forEach(zone => {
+    const zoneEl = document.createElement('div');
+    zoneEl.className = 'sorting-zone';
+    zoneEl.innerHTML = `
+      <div class="zone-title">${imgHtml(zone.imgKey, 36)}</div>
+      <div class="zone-items">${sortState.placed[zone.id].map(i => {
+        const it = sortState.items[i];
+        return `<div class="zone-item ${it.zone === zone.id ? 'correct' : 'wrong'}">${imgHtml(it.imgKey, 30)}</div>`;
+      }).join('')}</div>
+    `;
+    zoneEl.onclick = () => placeInZone(zone.id);
+    zonesEl.appendChild(zoneEl);
+  });
+}
+
+function selectSortingItem(idx) {
+  sortState.selected = idx;
+  renderSorting();
+}
+
+function placeInZone(zoneId) {
+  if (sortState.selected === null) return;
+  const idx = sortState.selected;
+  sortState.placed[zoneId].push(idx);
+  sortState.selected = null;
+  renderSorting();
+
+  const totalPlaced = Object.values(sortState.placed).flat().length;
+  if (totalPlaced === sortState.items.length) {
+    const correct = sortState.items.filter((it, i) => sortState.placed[it.zone].includes(i)).length;
+    setTimeout(() => showFinal(correct, sortState.items.length), 800);
+  }
+}
+
+// ================== 5. ПАЗЛ-ИСТОРИЯ ==================
+const stories = [
+  {
+    title: "Мышонок Пик и путешествие",
+    start: "start",
+    nodes: {
+      start: {
+        imgKey: "mouse",
+        text: "Мышонок Пик оказался на кораблике и плывёт по реке. Впереди летит чайка. Что делать?",
+        choices: [
+          { text: "Спрятаться под лавкой", next: "hide" },
+          { text: "Познакомиться с чайкой", next: "meet" },
+          { text: "Грести быстрее", next: "row" }
+        ]
+      },
+      hide: {
+        imgKey: "mouse",
+        text: "Ты спрятался. Чайка улетела. Но ты пропустил интересное знакомство.",
+        choices: [{ text: "Плыть дальше", next: "end1" }]
+      },
+      meet: {
+        imgKey: "bird",
+        text: "Чайка оказалась доброй. Она показала тебе дорогу к берегу!",
+        choices: [{ text: "Плыть дальше", next: "end2" }]
+      },
+      row: {
+        imgKey: "sea",
+        text: "Ты грёб изо всех сил. Кораблик прибило к берегу — ты спасся!",
+        choices: [{ text: "Плыть дальше", next: "end2" }]
+      },
+      end1: { imgKey: "mouse", text: "Ты вернулся домой, но многому не научился. Конец.", choices: [], final: true },
+      end2: { imgKey: "mouse", text: "Ты вернулся домой героем-мореплавателем! Конец.", choices: [], final: true }
+    }
+  },
+  {
+    title: "Муравьишка и дорога домой",
+    start: "start",
+    nodes: {
+      start: {
+        imgKey: "ant",
+        text: "Солнце садится. Муравейник закрывается. Муравьишка спешит домой! Как ему добраться быстрее?",
+        choices: [
+          { text: "Пойти через лес", next: "forest" },
+          { text: "Попросить помощи у жука", next: "beetle" },
+          { text: "Бежать самому", next: "run" }
+        ]
+      },
+      forest: {
+        imgKey: "tree",
+        text: "В лесу ты встретил паука. Он показал короткую дорогу!",
+        choices: [{ text: "Спасибо, паучок!", next: "end_good" }]
+      },
+      beetle: {
+        imgKey: "ant",
+        text: "Жук посадил тебя на спину и домчал до муравейника!",
+        choices: [{ text: "Спасибо, жук!", next: "end_good" }]
+      },
+      run: {
+        imgKey: "ant",
+        text: "Ты бежал изо всех сил, но не успел. Пришлось ночевать под листом.",
+        choices: [{ text: "Найти ночлег", next: "end_meh" }]
+      },
+      end_good: { imgKey: "ant", text: "Ты успел домой! Муравьи гордятся тобой!", choices: [], final: true },
+      end_meh: { imgKey: "ant", text: "Ты не успел домой, но переночевал в лесу. Конец.", choices: [], final: true }
+    }
+  },
+  {
+    title: "Тюпа и птицы",
+    start: "start",
+    nodes: {
+      start: {
+        imgKey: "puppy",
+        text: "Тюпа увидел птичку. Что делать?",
+        choices: [
+          { text: "Погнаться за птичкой", next: "chase" },
+          { text: "Познакомиться", next: "meet" },
+          { text: "Позвать маму", next: "mom" }
+        ]
+      },
+      chase: {
+        imgKey: "bird",
+        text: "Птичка улетела. Тюпа расстроился.",
+        choices: [{ text: "Что дальше?", next: "end_sad" }]
+      },
+      meet: {
+        imgKey: "puppy",
+        text: "Птичка оказалась доброй. Они подружились!",
+        choices: [{ text: "Что дальше?", next: "end_happy" }]
+      },
+      mom: {
+        imgKey: "house",
+        text: "Мама сказала: «Тюпа, не гоняйся за птицами, лучше подружись».",
+        choices: [{ text: "Послушаться маму", next: "meet" }]
+      },
+      end_sad: { imgKey: "puppy", text: "Тюпа понял, что лучше дружить, а не гоняться. Конец.", choices: [], final: true },
+      end_happy: { imgKey: "puppy", text: "Тюпа и птичка стали лучшими друзьями! Конец.", choices: [], final: true }
+    }
+  },
+  {
+    title: "Синичкин календарь",
+    start: "start",
+    nodes: {
+      start: {
+        imgKey: "tit",
+        text: "Синичка Зинька проснулась зимой. Чем заняться?",
+        choices: [
+          { text: "Искать корм", next: "food" },
+          { text: "Лететь к людям", next: "people" },
+          { text: "Ждать весны", next: "wait" }
+        ]
+      },
+      food: {
+        imgKey: "tit",
+        text: "Ты нашла корм в лесу. День прошёл с пользой.",
+        choices: [{ text: "Дальше", next: "end_good" }]
+      },
+      people: {
+        imgKey: "house",
+        text: "Люди насыпали корм в кормушку. Ты спаслась от голода!",
+        choices: [{ text: "Дальше", next: "end_good" }]
+      },
+      wait: {
+        imgKey: "snow",
+        text: "Ты просидела в дупле, но голод не ждёт...",
+        choices: [{ text: "Дальше", next: "end_meh" }]
+      },
+      end_good: { imgKey: "tit", text: "Ты прожила зиму и увидела весну! Конец.", choices: [], final: true },
+      end_meh: { imgKey: "tit", text: "Зимой надо искать корм. Ты поняла это и вернулась к другим синицам. Конец.", choices: [], final: true }
+    }
+  },
+  {
+    title: "Сова и старик",
+    start: "start",
+    nodes: {
+      start: {
+        imgKey: "owl",
+        text: "Старик прогнал Сову из леса. Что было дальше?",
+        choices: [
+          { text: "Мыши развелись", next: "mice" },
+          { text: "Лес стал лучше", next: "better" },
+          { text: "Старик вернул Сову", next: "return" }
+        ]
+      },
+      mice: {
+        imgKey: "mouse",
+        text: "Без Совы развелись мыши. Они всё погрызли!",
+        choices: [{ text: "Дальше", next: "end_bad" }]
+      },
+      better: {
+        imgKey: "tree",
+        text: "Такого не случилось. Без Совы лес не стал лучше.",
+        choices: [{ text: "Вернуться к началу", next: "start" }]
+      },
+      return: {
+        imgKey: "owl",
+        text: "Старик понял ошибку и вернул Сову. Лес снова ожил!",
+        choices: [{ text: "Дальше", next: "end_good" }]
+      },
+      end_bad: { imgKey: "owl", text: "Старик понял: Сова нужна лесу. Конец.", choices: [], final: true },
+      end_good: { imgKey: "owl", text: "Старик и Сова стали друзьями! Конец.", choices: [], final: true }
+    }
+  }
+];
+
+function openStoryMenu() {
+  const html = `
+    <h2>📖 Пазл-история</h2>
+    <div class="rules-box">
+      <div class="rules-title">📖 Как играть</div>
+      Читай историю и выбирай, что делать дальше. От твоего выбора зависит, чем закончится сказка!
+    </div>
+    <div class="mode-select scroll-list">
+      ${stories.map((s, i) => `
+        <button class="mode-btn" onclick="startStory(${i})">
+          ${imgHtml(stories[i].nodes.start.imgKey)}
+          <span>${s.title}</span>
+        </button>
+      `).join('')}
+    </div>
+    <button class="btn back-btn" onclick="showMenu()">← В меню</button>
+  `;
+  showGame(html);
+}
+
+let storyState = {};
+
+function startStory(idx) {
+  storyState = { story: stories[idx], node: "start" };
+  renderStory();
+}
+
+function renderStory() {
+  const story = storyState.story;
+  const node = story.nodes[storyState.node];
+  const html = `
+    <h2>📖 ${story.title}</h2>
+    ${imgHtml(node.imgKey, 100)}
+    <div class="story-text">${node.text}</div>
+    <div class="story-choices" id="story-choices"></div>
+    <button class="btn back-btn" onclick="openStoryMenu()">← К историям</button>
+  `;
+  showGame(html);
+  const choicesEl = document.getElementById('story-choices');
+  if (node.final) {
+    const btn = document.createElement('button');
+    btn.className = 'story-choice';
+    btn.style.textAlign = 'center';
+    btn.textContent = '🔄 В меню';
+    btn.onclick = () => showMenu();
+    choicesEl.appendChild(btn);
+  } else {
+    node.choices.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'story-choice';
+      btn.textContent = c.text;
+      btn.onclick = () => {
+        storyState.node = c.next;
+        renderStory();
+      };
+      choicesEl.appendChild(btn);
+    });
+  }
+}
+
+// ================== 6. УГАДАЙ ПО СЛЕДУ ==================
+const clueItems = [
+  { imgKey: "hedgehog", clue: "Маленький, колючий. Живёт в лесу. Его зовут Колючий Бок.", answer: "Ёжик", wrong: ["Лиса", "Медведь", "Заяц"] },
+  { imgKey: "mouse", clue: "Маленький, серый. Плавал на кораблике. Вернулся домой.", answer: "Мышонок Пик", wrong: ["Кот", "Щенок", "Ёж"] },
+  { imgKey: "puppy", clue: "Щенок. Не ловит птиц. Друг птичек.", answer: "Тюпа", wrong: ["Томка", "Медвежонок", "Волчишко"] },
+  { imgKey: "puppy", clue: "Щенок. Учился плавать. Его звали...", answer: "Томка", wrong: ["Тюпа", "Лисёнок", "Зайчонок"] },
+  { imgKey: "owl", clue: "Ночная птица. Старик её прогнал. Лес без неё заболел.", answer: "Сова", wrong: ["Дятел", "Ворона", "Сорока"] },
+  { imgKey: "crane", clue: "Большая птица. Приручил человек. Из рассказа Пришвина.", answer: "Журка", wrong: ["Утка", "Гусь", "Лебедь"] },
+  { imgKey: "dandelion", clue: "Жёлтые цветы. Днём раскрываются. Луг становится золотым.", answer: "Золотой луг", wrong: ["Лесная поляна", "Солнечный день", "Жёлтый песок"] },
+  { imgKey: "ant", clue: "Маленький. Спешил домой. Ему помогали звери.", answer: "Муравьишка", wrong: ["Жук", "Паук", "Пчела"] },
+  { imgKey: "tit", clue: "Маленькая птичка. Зимой искала корм. Ведёт календарь.", answer: "Синичка Зинька", wrong: ["Воробей", "Снегирь", "Сорока"] },
+  { imgKey: "wolf", clue: "Лесной зверь. Учился жить в лесу. Герой Чарушина.", answer: "Волчишко", wrong: ["Лисёнок", "Медвежонок", "Зайчонок"] },
+  { imgKey: "cow", clue: "Домашнее животное. Даёт молоко. Героиня Чарушина.", answer: "Корова", wrong: ["Коза", "Овца", "Лошадь"] },
+  { imgKey: "ram", clue: "Домашнее животное. Пасётся на лугу. Герой Чарушина.", answer: "Баран", wrong: ["Козёл", "Бык", "Конь"] },
+  { imgKey: "woodpecker", clue: "Стучит по дереву. Лечит деревья. Лесной доктор.", answer: "Дятел", wrong: ["Сова", "Ворона", "Сорока"] },
+  { imgKey: "cat", clue: "Домашнее животное. Поссорилась с собакой. Героиня Пришвина.", answer: "Кошка", wrong: ["Собака", "Мышь", "Кролик"] },
+  { imgKey: "bear", clue: "Большой зверь. Купала медвежат. Герой Бианки.", answer: "Медведь", wrong: ["Волк", "Лис", "Заяц"] },
+  { imgKey: "chicken", clue: "Домашняя птица. Заботится о цыплятах. Героиня Чарушина.", answer: "Курочка", wrong: ["Утка", "Гусыня", "Индюшка"] },
+  { imgKey: "bird", clue: "Маленькая птичка. Живёт в гнезде. Поёт песни.", answer: "Гаечка", wrong: ["Воробей", "Синица", "Снегирь"] },
+  { imgKey: "snow", clue: "Белая книга. По ней читают следы. Зимняя история.", answer: "Снежная книга", wrong: ["Зимняя сказка", "Белая книга", "Снежный лес"] },
+  { imgKey: "bread", clue: "Его приносит дедушка из леса. Так называется рассказ.", answer: "Лисичкин хлеб", wrong: ["Бабушкин пирог", "Лесной хлеб", "Дедушкин обед"] },
+  { imgKey: "duck", clue: "Птица. Плывёт по воде. Ребята хотели поймать утят.", answer: "Утка с утятами", wrong: ["Гусь с гусятами", "Курочка с цыплятами", "Лебедь с птенцами"] },
+  { imgKey: "bird", clue: "Спорят, чей лучше. У дятла — долбить. У цапли — ловить рыбу.", answer: "Чей нос лучше?", wrong: ["Чей хвост лучше?", "Чьи уши лучше?", "Чьи лапы лучше?"] },
+  { imgKey: "fox", clue: "Нужен для разных дел. Лиса заметает следы. Так называется рассказ.", answer: "Хвосты", wrong: ["Лапы", "Уши", "Носы"] },
+  { imgKey: "bird", clue: "Подкинули в чужое гнездо. Высиживала другая птица. Герой Бианки.", answer: "Подкидыш", wrong: ["Птенец", "Яйцо", "Гнездо"] },
+  { imgKey: "puppy", clue: "Первая охота. Учился охотиться. Герой Бианки.", answer: "Первая охота", wrong: ["Первая прогулка", "Первая встреча", "Первая игра"] }
+];
+
+function openClueMenu() {
+  const html = `
+    <h2>🔍 Угадай по следу</h2>
+    <div class="rules-box">
+      <div class="rules-title">📖 Как играть</div>
+      Прочитай подсказку и выбери правильный ответ из четырёх вариантов. Если угадаешь — получишь звезду!
+    </div>
+    <div class="mode-select">
+      <button class="mode-btn" onclick="startClue(8)">${imgHtml('hedgehog')}<span>8 загадок</span></button>
+      <button class="mode-btn" onclick="startClue(16)">${imgHtml('fox')}<span>16 загадок</span></button>
+      <button class="mode-btn" onclick="startClue(24)">${imgHtml('bear')}<span>24 загадки</span></button>
+    </div>
+    <button class="btn back-btn" onclick="showMenu()">← В меню</button>
+  `;
+  showGame(html);
+}
+
+let clueState = {};
+
+function startClue(count) {
+  clueState = { items: shuffle(clueItems).slice(0, count), index: 0, score: 0, answered: false };
+  renderClue();
+}
+
+function renderClue() {
+  const item = clueState.items[clueState.index];
+  const total = clueState.items.length;
+  const options = shuffle([item.answer, ...item.wrong]);
+
+  const html = `
+    <h2>🔍 Угадай по следу</h2>
+    <div class="progress-bar"><div class="progress-fill" style="width:${(clueState.index / total) * 100}%"></div></div>
+    <div class="quiz-header">
+      <span>⭐ ${clueState.score}</span>
+      <span>${clueState.index + 1} / ${total}</span>
+    </div>
+    ${imgHtml(item.imgKey, 110)}
+    <div class="clue-text">${item.clue}</div>
+    <div class="clue-options" id="clue-options"></div>
+    <div class="feedback" id="clue-feedback"></div>
+    <button class="next-btn" id="clue-next" onclick="nextClue()">Дальше →</button>
+    <button class="btn back-btn" onclick="showMenu()">← В меню</button>
+  `;
+  showGame(html);
+  const optsEl = document.getElementById('clue-options');
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'clue-option';
+    btn.innerHTML = `<span>${opt}</span>`;
+    btn.onclick = () => selectClue(opt, btn);
+    optsEl.appendChild(btn);
+  });
+  clueState.answered = false;
+}
+
+function selectClue(opt, btn) {
+  if (clueState.answered) return;
+  clueState.answered = true;
+  const item = clueState.items[clueState.index];
+  const allBtns = document.querySelectorAll('#clue-options .clue-option');
+  allBtns.forEach(b => b.disabled = true);
+
+  if (opt === item.answer) {
+    btn.classList.add('correct');
+    clueState.score++;
+    document.getElementById('clue-feedback').textContent = '✅ Правильно!';
+    document.getElementById('clue-feedback').style.color = '#2d6a4f';
+  } else {
+    btn.classList.add('wrong');
+    allBtns.forEach(b => { if (b.textContent.includes(item.answer)) b.classList.add('correct'); });
+    document.getElementById('clue-feedback').textContent = '❌ Не угадал';
+    document.getElementById('clue-feedback').style.color = '#c1121f';
+  }
+  document.getElementById('clue-next').classList.add('show');
+}
+
+function nextClue() {
+  clueState.index++;
+  if (clueState.index < clueState.items.length) renderClue();
+  else showFinal(clueState.score, clueState.items.length);
+}
+
+// ================== 7. МЕМОРИ-ЦЕПОЧКА ==================
+const seqLevels = [
+  { items: ['hedgehog', 'fox'], length: 3 },
+  { items: ['hedgehog', 'fox', 'mouse'], length: 3 },
+  { items: ['hedgehog', 'fox', 'mouse', 'owl'], length: 4 },
+  { items: ['hedgehog', 'fox', 'mouse', 'owl'], length: 4 },
+  { items: ['hedgehog', 'fox', 'mouse', 'owl'], length: 5 },
+  { items: ['hedgehog', 'fox', 'mouse', 'owl'], length: 5 },
+  { items: ['hedgehog', 'fox', 'mouse', 'owl'], length: 6 },
+  { items: ['hedgehog', 'fox', 'mouse', 'owl'], length: 7 }
+];
+
+function openSequenceMenu() {
+  const html = `
+    <h2>🧠 Мемори-цепочка</h2>
+    <div class="rules-box">
+      <div class="rules-title">📖 Как играть</div>
+      Смотри на картинки — они появляются по очереди. Запомни порядок и повтори его, нажимая на кнопки внизу. С каждым уровнем цепочка длиннее!
+    </div>
+    <div class="mode-select">
+      <button class="mode-btn" onclick="startSequence(0)">${imgHtml('hedgehog')}<span>Начать с 1 уровня</span></button>
+      <button class="mode-btn" onclick="startSequence(3)">${imgHtml('fox')}<span>Начать с 4 уровня</span></button>
+      <button class="mode-btn" onclick="startSequence(6)">${imgHtml('owl')}<span>Начать с 7 уровня</span></button>
+    </div>
+    <button class="btn back-btn" onclick="showMenu()">← В меню</button>
+  `;
+  showGame(html);
+}
+
+let seqState = {};
+
+function startSequence(levelIdx) {
+  seqState = { level: levelIdx, score: 0, sequence: [], input: [], showing: false };
+  generateSequence();
+  renderSequence();
+}
+
+function generateSequence() {
+  const lvl = seqLevels[seqState.level];
+  const seq = [];
+  for (let i = 0; i < lvl.length; i++) {
+    seq.push(lvl.items[Math.floor(Math.random() * lvl.items.length)]);
+  }
+  seqState.sequence = seq;
+  seqState.input = [];
+}
+
+function renderSequence() {
+  const lvl = seqLevels[seqState.level];
+  const html = `
+    <h2>🧠 Мемори-цепочка</h2>
+    <div class="seq-status">Уровень ${seqState.level + 1} из ${seqLevels.length} · ⭐ ${seqState.score}</div>
+    <div class="seq-display" id="seq-display"></div>
+    <div class="seq-status" id="seq-hint">👀 Запоминай...</div>
+    <div class="seq-grid" id="seq-grid"></div>
+    <button class="btn back-btn" onclick="showMenu()">← В меню</button>
+  `;
+  showGame(html);
+  const grid = document.getElementById('seq-grid');
+  lvl.items.forEach(item => {
+    const btn = document.createElement('button');
+    btn.className = 'seq-btn';
+    btn.innerHTML = imgHtml(item);
+    btn.onclick = () => seqClick(item);
+    grid.appendChild(btn);
+  });
+  showSequence();
+}
+
+function showSequence() {
+  seqState.showing = true;
+  const display = document.getElementById('seq-display');
+  const hint = document.getElementById('seq-hint');
+  display.innerHTML = '';
+  hint.textContent = '👀 Запоминай...';
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i < seqState.sequence.length) {
+      display.innerHTML = imgHtml(seqState.sequence[i], 60);
+      i++;
+    } else {
+      clearInterval(interval);
+      setTimeout(() => {
+        display.innerHTML = '';
+        hint.textContent = '❓ Повтори цепочку!';
+        seqState.showing = false;
+      }, 500);
+    }
+  }, 800);
+}
+
+function seqClick(item) {
+  if (seqState.showing) return;
+  seqState.input.push(item);
+  const display = document.getElementById('seq-display');
+  display.innerHTML = seqState.input.map(i => imgHtml(i, 60)).join('');
+
+  const idx = seqState.input.length - 1;
+  if (seqState.input[idx] !== seqState.sequence[idx]) {
+    document.getElementById('seq-hint').textContent = '❌ Неправильно! Смотри ещё раз';
+    setTimeout(() => {
+      seqState.input = [];
+      showSequence();
+    }, 1500);
+    return;
+  }
+
+  if (seqState.input.length === seqState.sequence.length) {
+    seqState.score++;
+    document.getElementById('seq-hint').textContent = '✅ Правильно! Молодец!';
+    setTimeout(() => {
+      if (seqState.level < seqLevels.length - 1) {
+        seqState.level++;
+        generateSequence();
+        renderSequence();
+      } else {
+        showFinal(seqState.score, seqLevels.length);
+      }
+    }, 1200);
+  }
+}
+
+// ================== 8. РАСКРАСЬ ГЕРОЯ ==================
+const coloringImages = [
+  {
+    title: "Ёжик", imgKey: "hedgehog",
+    svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="140" rx="70" ry="45" fill="#ffffff" data-region="body" stroke="#2d6a4f" stroke-width="3"/>
+      <ellipse cx="100" cy="95" rx="45" ry="40" fill="#ffffff" data-region="head" stroke="#2d6a4f" stroke-width="3"/>
+      <circle cx="85" cy="90" r="7" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="2"/>
+      <circle cx="115" cy="90" r="7" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="2"/>
+      <ellipse cx="100" cy="108" rx="8" ry="6" fill="#ffffff" data-region="nose" stroke="#2d6a4f" stroke-width="2"/>
+      <path d="M50 120 L60 95 L70 120 Z" fill="#ffffff" data-region="spike" stroke="#2d6a4f" stroke-width="2"/>
+      <path d="M70 100 L80 75 L90 100 Z" fill="#ffffff" data-region="spike" stroke="#2d6a4f" stroke-width="2"/>
+      <path d="M90 90 L100 65 L110 90 Z" fill="#ffffff" data-region="spike" stroke="#2d6a4f" stroke-width="2"/>
+      <path d="M110 100 L120 75 L130 100 Z" fill="#ffffff" data-region="spike" stroke="#2d6a4f" stroke-width="2"/>
+      <path d="M130 120 L140 95 L150 120 Z" fill="#ffffff" data-region="spike" stroke="#2d6a4f" stroke-width="2"/>
+    </svg>`
+  },
+  {
+    title: "Мышонок", imgKey: "mouse",
+    svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="135" rx="55" ry="40" fill="#ffffff" data-region="body" stroke="#2d6a4f" stroke-width="3"/>
+      <circle cx="100" cy="85" r="42" fill="#ffffff" data-region="head" stroke="#2d6a4f" stroke-width="3"/>
+      <circle cx="65" cy="62" r="18" fill="#ffffff" data-region="ear" stroke="#2d6a4f" stroke-width="3"/>
+      <circle cx="135" cy="62" r="18" fill="#ffffff" data-region="ear" stroke="#2d6a4f" stroke-width="3"/>
+      <circle cx="85" cy="80" r="6" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="2"/>
+      <circle cx="115" cy="80" r="6" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="2"/>
+      <ellipse cx="100" cy="98" rx="8" ry="6" fill="#ffffff" data-region="nose" stroke="#2d6a4f" stroke-width="2"/>
+      <path d="M100 104 Q95 115 88 118" stroke="#2d6a4f" fill="none" stroke-width="2"/>
+      <path d="M100 104 Q105 115 112 118" stroke="#2d6a4f" fill="none" stroke-width="2"/>
+    </svg>`
+  },
+  {
+    title: "Щенок", imgKey: "puppy",
+    svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="145" rx="60" ry="42" fill="#ffffff" data-region="body" stroke="#2d6a4f" stroke-width="3"/>
+      <circle cx="100" cy="90" r="46" fill="#ffffff" data-region="head" stroke="#2d6a4f" stroke-width="3"/>
+      <ellipse cx="68" cy="58" rx="14" ry="22" fill="#ffffff" data-region="ear" stroke="#2d6a4f" stroke-width="3"/>
+      <ellipse cx="132" cy="58" rx="14" ry="22" fill="#ffffff" data-region="ear" stroke="#2d6a4f" stroke-width="3"/>
+      <circle cx="82" cy="86" r="7" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="2"/>
+      <circle cx="118" cy="86" r="7" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="2"/>
+      <ellipse cx="100" cy="108" rx="12" ry="9" fill="#ffffff" data-region="nose" stroke="#2d6a4f" stroke-width="2"/>
+      <path d="M100 117 Q95 128 88 130" stroke="#2d6a4f" fill="none" stroke-width="2"/>
+      <path d="M100 117 Q105 128 112 130" stroke="#2d6a4f" fill="none" stroke-width="2"/>
+    </svg>`
+  },
+  {
+    title: "Сова", imgKey: "owl",
+    svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="135" rx="62" ry="55" fill="#ffffff" data-region="body" stroke="#2d6a4f" stroke-width="3"/>
+      <circle cx="100" cy="88" r="46" fill="#ffffff" data-region="head" stroke="#2d6a4f" stroke-width="3"/>
+      <circle cx="80" cy="82" r="16" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="3"/>
+      <circle cx="120" cy="82" r="16" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="3"/>
+      <circle cx="80" cy="82" r="6" fill="#ffffff" data-region="pupil" stroke="#2d6a4f" stroke-width="2"/>
+      <circle cx="120" cy="82" r="6" fill="#ffffff" data-region="pupil" stroke="#2d6a4f" stroke-width="2"/>
+      <path d="M95 100 L100 116 L105 100 Z" fill="#ffffff" data-region="beak" stroke="#2d6a4f" stroke-width="2"/>
+      <ellipse cx="58" cy="140" rx="16" ry="26" fill="#ffffff" data-region="wing" stroke="#2d6a4f" stroke-width="3"/>
+      <ellipse cx="142" cy="140" rx="16" ry="26" fill="#ffffff" data-region="wing" stroke="#2d6a4f" stroke-width="3"/>
+    </svg>`
+  },
+  {
+    title: "Волк", imgKey: "wolf",
+    svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="145" rx="55" ry="42" fill="#ffffff" data-region="body" stroke="#2d6a4f" stroke-width="3"/>
+      <circle cx="100" cy="90" r="44" fill="#ffffff" data-region="head" stroke="#2d6a4f" stroke-width="3"/>
+      <path d="M68 62 L74 30 L96 62 Z" fill="#ffffff" data-region="ear" stroke="#2d6a4f" stroke-width="3"/>
+      <path d="M132 62 L126 30 L104 62 Z" fill="#ffffff" data-region="ear" stroke="#2d6a4f" stroke-width="3"/>
+      <circle cx="82" cy="88" r="7" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="2"/>
+      <circle cx="118" cy="88" r="7" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="2"/>
+      <ellipse cx="100" cy="110" rx="12" ry="9" fill="#ffffff" data-region="nose" stroke="#2d6a4f" stroke-width="2"/>
+      <path d="M100 119 Q95 130 88 132" stroke="#2d6a4f" fill="none" stroke-width="2"/>
+      <path d="M100 119 Q105 130 112 132" stroke="#2d6a4f" fill="none" stroke-width="2"/>
+    </svg>`
+  },
+  {
+    title: "Медведь", imgKey: "bear",
+    svg: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="145" rx="62" ry="48" fill="#ffffff" data-region="body" stroke="#2d6a4f" stroke-width="3"/>
+      <circle cx="100" cy="90" r="46" fill="#ffffff" data-region="head" stroke="#2d6a4f" stroke-width="3"/>
+      <circle cx="64" cy="54" r="20" fill="#ffffff" data-region="ear" stroke="#2d6a4f" stroke-width="3"/>
+      <circle cx="136" cy="54" r="20" fill="#ffffff" data-region="ear" stroke="#2d6a4f" stroke-width="3"/>
+      <circle cx="82" cy="86" r="7" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="2"/>
+      <circle cx="118" cy="86" r="7" fill="#ffffff" data-region="eye" stroke="#2d6a4f" stroke-width="2"/>
+      <ellipse cx="100" cy="108" rx="14" ry="10" fill="#ffffff" data-region="nose" stroke="#2d6a4f" stroke-width="2"/>
+      <ellipse cx="100" cy="128" rx="18" ry="12" fill="#ffffff" data-region="mouth" stroke="#2d6a4f" stroke-width="2"/>
+    </svg>`
+  }
+];
+
+const coloringPalette = [
+  '#ff6b6b', '#ffa94d', '#ffd43b', '#a9e34b', '#69db7c',
+  '#38d9a9', '#4dabf7', '#748ffc', '#b197fc', '#f783ac',
+  '#8d6e63', '#495057'
+];
+
+let coloringState = {};
+
+function openColoringMenu() {
+  const html = `
+    <h2>🎨 Раскрась героя</h2>
+    <div class="rules-box">
+      <div class="rules-title">📖 Как играть</div>
+      Выбери картинку. Потом выбери цвет в палитре и нажми на любую часть картинки — она раскрасится! Можно раскрашивать разными цветами.
+    </div>
+    <div class="mode-select">
+      ${coloringImages.map((c, i) => `
+        <button class="mode-btn" onclick="startColoring(${i})">
+          ${imgHtml(c.imgKey)}
+          <span>${c.title}</span>
+        </button>
+      `).join('')}
+    </div>
+    <button class="btn back-btn" onclick="showMenu()">← В меню</button>
+  `;
+  showGame(html);
+}
+
+function startColoring(idx) {
+  coloringState = { img: coloringImages[idx], color: coloringPalette[0] };
+  renderColoring();
+}
+
+function renderColoring() {
+  const html = `
+    <h2>🎨 ${coloringState.img.title}</h2>
+    <div class="color-palette" id="color-palette"></div>
+    <div class="coloring-svg" id="coloring-svg">${coloringState.img.svg}</div>
+    <button class="btn back-btn" onclick="openColoringMenu()">← К картинкам</button>
+  `;
+  showGame(html);
+
+  const palette = document.getElementById('color-palette');
+  coloringPalette.forEach(color => {
+    const swatch = document.createElement('div');
+    swatch.className = 'color-swatch';
+    swatch.style.background = color;
+    if (color === coloringState.color) swatch.classList.add('active');
+    swatch.onclick = () => selectColor(color);
+    palette.appendChild(swatch);
+  });
+
+  document.querySelectorAll('#coloring-svg [data-region]').forEach(el => {
+    el.onclick = () => {
+      el.style.fill = coloringState.color;
+    };
+  });
+}
+
+function selectColor(color) {
+  coloringState.color = color;
+  document.querySelectorAll('.color-swatch').forEach(s => {
+    s.classList.remove('active');
+    if (s.style.background === color || s.style.backgroundColor === color) s.classList.add('active');
+  });
+}
+
+// ================== ОБЩИЕ ФУНКЦИИ ==================
+function showMenu() {
+  gameArea.style.display = 'none';
+  gameArea.classList.remove('active');
+  menuScreen.style.display = 'flex';
+  menuScreen.classList.add('active');
+}
+</script>
+
+</body>
+</html>
