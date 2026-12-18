@@ -317,8 +317,8 @@ const works = [
   { title: "Курочка", author: "Е. Чарушин", imgKey: "chicken" },
   { title: "На нашем дворе", author: "Е. Чарушин", imgKey: "yard" },
   { title: "Теремок", author: "Е. Чарушин", imgKey: "house" },
-  { title: "Почему Тюпу прозвали Тюпой", author: "Е. Чарушин", imgKey: "puppy" },
-  { title: "Почему Тюпа не ловит птиц", author: "Е. Чарушин", imgKey: "puppy" },
+  { title: "Почему Тюпу прозвали Тюпой", author: "Е. Чарушин", imgKey: "cat" },
+  { title: "Почему Тюпа не ловит птиц", author: "Е. Чарушин", imgKey: "cat" },
   { title: "Лисята", author: "Е. Чарушин", imgKey: "fox" },
   { title: "Воробей", author: "Е. Чарушин", imgKey: "sparrow" },
   { title: "Сказка, которую Никита сам рассказал", author: "Е. Чарушин", imgKey: "bird" },
@@ -554,15 +554,15 @@ const quizByWork = {
     { q: "Из чего был теремок?", imgKey: "tree", answers: [{t:"Из дерева", k:"tree"}, {t:"Из камня", k:"house"}, {t:"Из снега", k:"snow"}, {t:"Из песка", k:"sea"}], correct: "Из дерева" }
   ],
   "Почему Тюпу прозвали Тюпой": [
-    { q: "Кто такой Тюпа?", imgKey: "puppy", answers: [{t:"Щенок", k:"puppy"}, {t:"Котёнок", k:"cat"}, {t:"Медвежонок", k:"bear"}, {t:"Лисёнок", k:"fox"}], correct: "Щенок" },
-    { q: "Почему его так назвали?", imgKey: "puppy", answers: [{t:"Он смешно тюпал — неуклюже бегал", k:"puppy"}, {t:"Он был очень большой", k:"bear"}, {t:"Он был сердитый", k:"wolf"}, {t:"Он был полосатый", k:"cat"}], correct: "Он смешно тюпал — неуклюже бегал" },
-    { q: "Какой характер у Тюпы?", imgKey: "puppy", answers: [{t:"Любопытный и весёлый", k:"puppy"}, {t:"Злой и сердитый", k:"wolf"}, {t:"Ленивый", k:"bear"}, {t:"Грустный", k:"crow"}], correct: "Любопытный и весёлый" },
+    { q: "Кто такой Тюпа?", imgKey: "cat", answers: [{t:"Котёнок", k:"cat"}, {t:"Щенок", k:"puppy"}, {t:"Медвежонок", k:"bear"}, {t:"Лисёнок", k:"fox"}], correct: "Котёнок" },
+    { q: "Почему его так назвали?", imgKey: "cat", answers: [{t:"Он смешно тюпал — неуклюже бегал", k:"cat"}, {t:"Он был очень большой", k:"bear"}, {t:"Он был сердитый", k:"wolf"}, {t:"Он был полосатый", k:"puppy"}], correct: "Он смешно тюпал — неуклюже бегал" },
+    { q: "Какой характер у Тюпы?", imgKey: "cat", answers: [{t:"Любопытный и весёлый", k:"cat"}, {t:"Злой и сердитый", k:"wolf"}, {t:"Ленивый", k:"bear"}, {t:"Грустный", k:"crow"}], correct: "Любопытный и весёлый" },
     { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"zhitkov"}], correct: "Е. Чарушин" },
     { q: "Где живёт Тюпа?", imgKey: "yard", answers: [{t:"Во дворе", k:"yard"}, {t:"В лесу", k:"tree"}, {t:"В море", k:"sea"}, {t:"В гнезде", k:"nest"}], correct: "Во дворе" }
   ],
   "Почему Тюпа не ловит птиц": [
     { q: "Кого не ловит Тюпа?", imgKey: "bird", answers: [{t:"Птиц", k:"bird"}, {t:"Мышей", k:"mouse"}, {t:"Бабочек", k:"flower"}, {t:"Жуков", k:"ant"}], correct: "Птиц" },
-    { q: "Почему Тюпа не ловит птиц?", imgKey: "puppy", answers: [{t:"Он с ними подружился", k:"bird"}, {t:"Он их боялся", k:"crow"}, {t:"Он не умел бегать", k:"bear"}, {t:"Ему было лень", k:"owl"}], correct: "Он с ними подружился" },
+    { q: "Почему Тюпа не ловит птиц?", imgKey: "cat", answers: [{t:"Он с ними подружился", k:"bird"}, {t:"Он их боялся", k:"crow"}, {t:"Он не умел бегать", k:"bear"}, {t:"Ему было лень", k:"owl"}], correct: "Он с ними подружился" },
     { q: "Чему учит рассказ?", imgKey: "bird", answers: [{t:"Дружбе между разными животными", k:"bird"}, {t:"Не смотреть на птиц", k:"owl"}, {t:"Ловить всех птиц", k:"fox"}, {t:"Бояться птиц", k:"crow"}], correct: "Дружбе между разными животными" },
     { q: "Кто написал рассказ?", imgKey: "charushin", answers: [{t:"Е. Чарушин", k:"charushin"}, {t:"В. Бианки", k:"bianki"}, {t:"М. Пришвин", k:"prishvin"}, {t:"Б. Житков", k:"zhitkov"}], correct: "Е. Чарушин" },
     { q: "С кем дружит Тюпа?", imgKey: "bird", answers: [{t:"С птицами", k:"bird"}, {t:"С волком", k:"wolf"}, {t:"С лисой", k:"fox"}, {t:"С медведем", k:"bear"}], correct: "С птицами" }
@@ -1336,7 +1336,7 @@ const stories = [
     start: "start",
     nodes: {
       start: {
-        imgKey: "puppy",
+        imgKey: "cat",
         text: "Тюпа увидел птичку. Что делать?",
         choices: [
           { text: "Погнаться за птичкой", next: "chase" },
@@ -1353,7 +1353,7 @@ const stories = [
         ]
       },
       meet: {
-        imgKey: "puppy",
+        imgKey: "cat",
         text: "Птичка оказалась доброй. Они подружились!",
         choices: [
           { text: "Играть с птичкой", next: "play" },
@@ -1393,7 +1393,7 @@ const stories = [
         ]
       },
       play: {
-        imgKey: "puppy",
+        imgKey: "cat",
         text: "Вы играли весь день. Тюпа понял, что дружить интереснее!",
         choices: [
           { text: "Пойти домой", next: "end_happy" }
@@ -1414,8 +1414,8 @@ const stories = [
           { text: "Уснуть", next: "end_ok" }
         ]
       },
-      end_happy: { imgKey: "puppy", text: "Тюпа и птичка стали лучшими друзьями! Конец.", choices: [], final: true },
-      end_ok: { imgKey: "puppy", text: "Тюпа понял, что лучше дружить, а не гоняться. Конец.", choices: [], final: true }
+      end_happy: { imgKey: "cat", text: "Тюпа и птичка стали лучшими друзьями! Конец.", choices: [], final: true },
+      end_ok: { imgKey: "cat", text: "Тюпа понял, что лучше дружить, а не гоняться. Конец.", choices: [], final: true }
     }
   },
   {
